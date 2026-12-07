@@ -1,0 +1,36 @@
+/* Design tokens: colours, shape, shadows, font. Status colours: green = success, red = failure, orange = in progress. */
+
+:root {
+  /* surfaces and text */
+  --page: #f8f9fa;
+  --surface: #ffffff;
+  --surface-2: #f1f3f4;
+  --ink: #202124;
+  --ink-2: #3c4043;
+  --muted: #5f6368;
+  --line: #dadce0;
+  --line-soft: #e8eaed;
+  /* action */
+  --blue: #1a73e8;
+  --blue-dark: #1765cc;
+  --blue-tint: #e8f0fe;
+  /* status */
+  --green: #188038;
+  --green-tint: #e6f4ea;
+  --red: #d93025;
+  --red-tint: #fce8e6;
+  --orange: #e37400;
+  --orange-tint: #fef3e0;
+  /* legacy names used by templates and scripts */
+  --ok: var(--green);
+  --risk: var(--red);
+  --warn: var(--orange);
+  /* shape */
+  --radius: 8px;
+  --radius-lg: 12px;
+  --pill: 999px;
+  --shadow-1: 0 1px 2px rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15);
+  --shadow-2: 0 1px 3px rgba(60, 64, 67, .3), 0 4px 8px 3px rgba(60, 64, 67, .15);
+  --gutter: 16px;
+  --font: Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}

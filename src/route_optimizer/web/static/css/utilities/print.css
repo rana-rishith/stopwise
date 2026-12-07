@@ -1,0 +1,12 @@
+/* Printed route sheet. */
+
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .topbar, .no-print, .flash { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .panel { border: 0; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  th, td { border: 1px solid #999; }
+  table { page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+}

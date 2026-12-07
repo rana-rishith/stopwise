@@ -1,0 +1,20 @@
+/* Leaflet map, numbered stop pins coloured by status, map key. */
+
+.map { height: 540px; border-radius: var(--radius-lg); background: #e5e3df; overflow: hidden; border: 1px solid var(--line); }
+.map.short { height: 340px; }
+.map.pick { cursor: crosshair; }
+.pin {
+  width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid var(--blue);
+  display: flex; align-items: center; justify-content: center; font: 500 11px/1 var(--font); color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+.pin.ok { background: var(--green); border-color: #fff !important; color: #fff; }
+.pin.risk { background: var(--red); border-color: #fff !important; color: #fff; }
+.pin.prog { background: var(--orange); border-color: #fff !important; color: #fff; }
+.pin.depot { width: 30px; height: 30px; border-radius: 8px; background: var(--ink); border-color: #fff !important; color: #fff; font-size: 11px; }
+.leaflet-container { font-family: var(--font); }
+.leaflet-popup-content-wrapper { border-radius: var(--radius); box-shadow: var(--shadow-2); }
+.leaflet-bar a { border-radius: 0; }
+.leaflet-touch .leaflet-bar, .leaflet-control-layers { border: 0 !important; border-radius: var(--radius) !important; box-shadow: var(--shadow-1) !important; overflow: hidden; }
+.map-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin-top: 8px; }
+.map-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }

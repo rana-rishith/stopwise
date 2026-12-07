@@ -1,0 +1,26 @@
+/* Plain HTML elements: page background, text, links, headings, focus ring. */
+
+* { box-sizing: border-box; }
+/* The HTML "hidden" attribute must win over any display rule set by a class. */
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 14px/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+h1, h2, h3 { font-weight: 500; line-height: 1.25; margin: 0 0 .5rem; color: var(--ink); }
+h1 { font-size: 1.5rem; font-weight: 400; }
+h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+h3 { font-size: 1rem; margin-top: 1rem; }
+p { margin: .4rem 0 .8rem; }
+small, .muted { color: var(--muted); }
+code, .mono { font-family: "Roboto Mono", Consolas, monospace; font-size: .9em; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 1.4rem 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
