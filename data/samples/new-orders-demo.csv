@@ -1,0 +1,27 @@
+reference,recipient_name,address,demand,service_duration,earliest,latest,latitude,longitude,delivery_date,priority,notes,phone
+DEMO-001,Malviya Nagar Pharmacy,"Plot 14, Sector 3, Malviya Nagar, Jaipur",25,10,09:00,12:00,26.854900,75.824300,,1,Medicines - keep upright,555012301
+DEMO-002,Vaishali Nagar Bakery,"Plot 7, Amrapali Marg, Vaishali Nagar, Jaipur",40,10,07:30,10:30,26.911500,75.743200,,0,Deliver before shop opens,555012302
+DEMO-003,Mansarovar Kirana Store,"Plot 112, Madhyam Marg, Mansarovar, Jaipur",60,15,10:00,14:00,26.869500,75.760000,,0,,555012303
+DEMO-004,C-Scheme Law Office,"Plot 22, Prithviraj Road, C-Scheme, Jaipur",8,5,10:00,13:00,26.911000,75.800000,,0,Documents - signature needed,555012304
+DEMO-005,Raja Park Sweets,"Shop 5, Gali No. 2, Raja Park, Jaipur",35,10,09:00,18:00,26.897000,75.827000,,0,,555012305
+DEMO-006,Bani Park Guest House,"Plot 40, Jai Singh Highway, Bani Park, Jaipur",50,15,11:00,15:00,26.930000,75.790000,,0,Use side gate,555012306
+DEMO-007,Civil Lines Clinic,"Plot 3, Hathroi Fort Road, Civil Lines, Jaipur",18,5,08:00,11:00,26.905000,75.785000,,2,Urgent - lab supplies,555012307
+DEMO-008,Jagatpura Electronics,"Plot 88, Mahal Road, Jagatpura, Jaipur",70,15,13:00,18:00,26.827000,75.860000,,0,Heavy - two boxes,555012308
+DEMO-009,Sodala Stationers,"Plot 19, Ajmer Road, Sodala, Jaipur",22,5,09:00,18:00,26.900000,75.770000,,0,,555012309
+DEMO-010,Shyam Nagar Cafe,"Plot 61, Shyam Nagar, Jaipur",30,10,12:00,16:00,26.892000,75.766000,,0,,555012310
+DEMO-011,Durgapura Hardware,"Plot 9, Tonk Road, Durgapura, Jaipur",65,15,09:00,13:00,26.850000,75.797000,,0,,555012311
+DEMO-012,Sanganer Textiles,"Plot 150, Sanganer, Jaipur",55,15,14:00,18:00,26.817000,75.790000,,0,Ask for Mr. Sharma,555012312
+DEMO-013,Adarsh Nagar Opticals,"Plot 33, Adarsh Nagar, Jaipur",12,5,10:00,17:00,26.900000,75.830000,,0,,555012313
+DEMO-014,Johari Bazaar Jewellers,"Shop 210, Johari Bazaar, Jaipur",6,10,11:00,13:00,26.920000,75.825000,,2,High value - ID check,555012314
+DEMO-015,MI Road Bookstore,"Shop 12, MI Road, Jaipur",28,5,10:00,18:00,26.915000,75.810000,,0,,555012315
+DEMO-016,Jhotwara Dairy,"Plot 45, Jhotwara Road, Jhotwara, Jaipur",80,10,07:00,10:00,26.955000,75.755000,,1,Chilled - deliver early,555012316
+DEMO-017,Vidhyadhar Nagar School,"Sector 6, Vidhyadhar Nagar, Jaipur",45,15,08:00,12:00,26.960000,75.780000,,0,Deliver to front office,555012317
+DEMO-018,Shastri Nagar Tailors,"Plot 27, Shastri Nagar, Jaipur",15,5,15:00,19:00,26.940000,75.800000,,0,,555012318
+DEMO-019,Gopalpura Gym,"Plot 71, Gopalpura Bypass, Jaipur",40,10,16:00,19:00,26.870000,75.780000,,0,Evening only,555012319
+DEMO-020,Tilak Nagar Florist,"Plot 5, Tilak Nagar, Jaipur",10,5,09:00,11:00,26.893000,75.820000,,1,Fresh flowers,555012320
+DEMO-021,Pratap Nagar Clinic,"Sector 8, Pratap Nagar, Sanganer, Jaipur",20,10,10:00,16:00,26.800000,75.820000,,0,,555012321
+DEMO-022,Nirman Nagar Restaurant,"Plot 18, Nirman Nagar, Jaipur",50,10,10:00,12:00,26.895000,75.758000,,0,Kitchen entrance,555012322
+DEMO-023,Birla Mandir Office,"Birla Mandir, Jaipur",15,10,10:00,17:00,,,,0,No coordinates - geocoded on import,555012323
+DEMO-024,World Trade Park Store,"World Trade Park, Malviya Nagar, Jaipur",35,10,12:00,18:00,,,,0,No coordinates - geocoded on import,555012324
+DEMO-025,Albert Hall Museum Shop,"Albert Hall Museum, Jaipur",12,5,10:00,16:00,,,,0,No coordinates - geocoded on import,555012325
+DEMO-026,Old Water Tank Shop,"Near old water tank, back lane 4, Jaipur",20,5,09:00,18:00,,,,0,Vague address - place it on the map,555012326

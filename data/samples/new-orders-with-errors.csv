@@ -1,0 +1,8 @@
+reference,recipient_name,address,demand,service_duration,earliest,latest,latitude,longitude,delivery_date,priority,notes
+CHK-001,Bapu Nagar Store,"Plot 12, Bapu Nagar, Jaipur",30,10,10:00,13:00,26.892000,75.809000,,0,Good row
+CHK-002,Jawahar Nagar Store,"Plot 8, Sector 5, Jawahar Nagar, Jaipur",25,5,09:00,18:00,26.893000,75.835000,,0,Good row
+CHK-003,Ajmer Road Depot Shop,"Plot 2, DCM, Ajmer Road, Jaipur",-15,5,09:00,18:00,26.895000,75.735000,,0,Bad: negative demand
+CHK-004,Lal Kothi Store,"Plot 9, Lal Kothi, Jaipur",20,5,16:00,11:00,26.885000,75.805000,,0,Bad: earliest after latest
+CHK-002,Repeat Store,"Plot 1, Tonk Phatak, Jaipur",10,5,09:00,18:00,26.880000,75.800000,,0,Bad: reference repeated in file
+CHK-006,Date Format Store,"Plot 4, Gopalpura, Jaipur",10,5,09:00,18:00,26.871000,75.781000,17/10/2026,0,Bad: date must be YYYY-MM-DD
+CHK-007,,"Plot 6, Barkat Nagar, Jaipur",10,5,09:00,18:00,26.880000,75.810000,,0,Bad: recipient name blank
