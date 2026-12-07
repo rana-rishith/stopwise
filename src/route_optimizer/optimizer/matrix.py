@@ -190,7 +190,7 @@ class DistanceMatrixBuilder:
                     f"&sources={';'.join(str(pos[k]) for k in src)}"
                     f"&destinations={';'.join(str(pos[k]) for k in dst)}"
                 )
-                req = urllib.request.Request(url, headers={"User-Agent": "route-optimizer/1.0 (academic project)"})
+                req = urllib.request.Request(url, headers={"User-Agent": "stopwise/1.1 (+https://github.com/rana-rishith/stopwise)"})
                 with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 if data.get("code") != "Ok":
@@ -246,7 +246,7 @@ class DistanceMatrixBuilder:
                         "Authorization": self.ors_api_key,
                         "Content-Type": "application/json",
                         "Accept": "application/json",
-                        "User-Agent": "route-optimizer/1.0 (academic project)",
+                        "User-Agent": "stopwise/1.1 (+https://github.com/rana-rishith/stopwise)",
                     },
                 )
                 with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:

@@ -66,7 +66,7 @@ class NominatimGeocoder:
     def __init__(self, base_url: str, contact_email: str = "", country_codes: str = "", min_interval_s: float = 1.1):
         """Server URL, identifying User-Agent, optional country filter and throttle."""
         self.base_url = base_url.rstrip("/")
-        self.user_agent = "route-optimizer/1.0 (academic project" + (f"; {contact_email}" if contact_email else "") + ")"
+        self.user_agent = "stopwise/1.1 (+https://github.com/rana-rishith/stopwise" + (f"; {contact_email}" if contact_email else "") + ")"
         self.country_codes = country_codes
         self.min_interval_s = min_interval_s
         self._lock = threading.Lock()
@@ -145,7 +145,7 @@ class OrsGeocoder:
                 req = urllib.request.Request(url, headers={
                     "Authorization": self.api_key,
                     "Accept": "application/json",
-                    "User-Agent": "route-optimizer/1.0 (academic project)",
+                    "User-Agent": "stopwise/1.1 (+https://github.com/rana-rishith/stopwise)",
                 })
                 with urllib.request.urlopen(req, timeout=15) as resp:
                     data = json.loads(resp.read().decode("utf-8"))

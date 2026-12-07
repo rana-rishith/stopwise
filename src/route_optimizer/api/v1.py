@@ -1,4 +1,4 @@
-"""Versioned REST interface (3.4). OpenAPI at /api/v1/openapi.json.
+"""Versioned REST interface. OpenAPI at /api/v1/openapi.json.
 
 Authentication: ``POST /api/v1/auth/token`` returns a bearer token for the
 ``Authorization`` header. The browser screens reuse their session cookie
@@ -164,7 +164,7 @@ def me(request: Request, user: User = Depends(api_user)):
     return {"id": user.id, "email": user.email, "name": user.full_name, "role": user.role.value, "csrf": csrf_token(request)}
 
 
-# ---------------------------------------------------------------- orders (4.1)
+# ---------------------------------------------------------------- orders
 @router.get("/orders")
 def list_orders(order_date: date, status: OrderStatus | None = None, user: User = Depends(requires("orders.view", api=True)), db: Session = Depends(get_db)):
     """GET /orders: orders for one delivery date, optionally filtered by status."""
@@ -197,7 +197,7 @@ async def import_orders(
     return {"accepted": rep.accepted, "rejected": [{"line": ln, "reason": r} for ln, r in rep.rejected], "needs_geocoding": rep.needs_geocoding}
 
 
-# ---------------------------------------------------------------- planning (4.3, 4.4)
+# ---------------------------------------------------------------- planning
 @router.get("/plans/{plan_date}")
 def get_plan(plan_date: date, request: Request, user: User = Depends(requires("plan.view", api=True)), db: Session = Depends(get_db)):
     """GET /plans/{date}: the day's routes, their warnings and the unassigned orders."""
@@ -271,7 +271,7 @@ def recall(plan_date: date, request: Request, user: User = Depends(requires("pla
     return {"recalled": [r.id for r in routes]}
 
 
-# ---------------------------------------------------------------- execution (4.5)
+# ---------------------------------------------------------------- execution
 @router.get("/routes/{route_id}")
 def get_route(route_id: int, request: Request, user: User = Depends(api_user), db: Session = Depends(get_db)):
     """GET /routes/{id}: one route; drivers only see their own."""
@@ -338,7 +338,7 @@ async def pod_upload(
     return {"id": pod.id, "photos": len(pod.photos), "captured_at": pod.captured_at.isoformat()}
 
 
-# ---------------------------------------------------------------- tracking (4.7)
+# ---------------------------------------------------------------- tracking
 @router.get("/board/{plan_date}")
 def board(plan_date: date, request: Request, user: User = Depends(requires("plan.view", api=True)), db: Session = Depends(get_db)):
     """GET /board/{date}: dispatch board rows - counts, next stop, at-risk stops."""
