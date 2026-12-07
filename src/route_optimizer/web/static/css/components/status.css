@@ -1,0 +1,58 @@
+/* Messages, notes, status chips, workflow steps, key-value lists and the solver progress bar. */
+
+.flash {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; margin-bottom: 12px;
+  border-radius: var(--radius); background: var(--surface-2); color: var(--ink);
+}
+.flash::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; background: var(--muted); }
+.flash.ok { background: var(--green-tint); } .flash.ok::before { background: var(--green); }
+.flash.error { background: var(--red-tint); } .flash.error::before { background: var(--red); }
+.flash.warn { background: var(--orange-tint); } .flash.warn::before { background: var(--orange); }
+.note { border-radius: var(--radius); background: var(--surface-2); padding: 10px 14px; font-size: .9rem; margin: 10px 0; }
+.note.risk { background: var(--red-tint); }
+.note.warn { background: var(--orange-tint); }
+.note.ok { background: var(--green-tint); }
+/* SRS cross-references (REQ-n) stay visible for the viva but quiet. */
+.req { font-size: .7rem; color: var(--muted); background: var(--surface-2); border-radius: var(--pill); padding: 1px 7px; white-space: nowrap; vertical-align: 1px; }
+
+/* Status chips: tinted pill + dot + text label. */
+.tag {
+  display: inline-flex; align-items: center; gap: 5px; font-size: .75rem; font-weight: 500; line-height: 1.6;
+  padding: 0 9px; border-radius: var(--pill); background: var(--surface-2); color: var(--ink-2); white-space: nowrap;
+}
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9; }
+.tag.ok { background: var(--green-tint); color: var(--green); }
+.tag.risk { background: var(--red-tint); color: var(--red); }
+.tag.warn, .tag.prog { background: var(--orange-tint); color: #b06000; }
+.tag.info { background: var(--blue-tint); color: var(--blue-dark); }
+.tag.solid { background: var(--blue); color: #fff; }
+.tag.muted { background: var(--surface-2); color: var(--muted); }
+p.tag { display: inline-flex; }
+
+/* Workflow steps for the day (a real sequence, so numbered). */
+.steps {
+  display: flex; margin: 0 0 16px; padding: 0; list-style: none; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+}
+.steps li { flex: 1; padding: 12px 16px; font-size: .85rem; color: var(--muted); min-width: 130px; position: relative; }
+.steps li + li { border-left: 1px solid var(--line-soft); }
+.steps li b { display: block; color: var(--ink); font-weight: 500; font-size: .92rem; }
+.steps li.done b { color: var(--green); }
+.steps li.done b::after { content: " \2713"; }
+/* The first unfinished step is the one in progress. */
+.steps li:first-child:not(.done), .steps li.done + li:not(.done) { background: var(--orange-tint); }
+.steps li:first-child:not(.done) b, .steps li.done + li:not(.done) b { color: #b06000; }
+.steps li.on { background: var(--blue-tint); }
+
+.route-key { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 3px solid; vertical-align: -1px; margin-right: 6px; }
+.route-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.route-head h3 { margin: 0; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: .9rem; margin: 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+
+/* Solver progress: orange while running, green when finished. */
+.progress { height: 6px; border-radius: var(--pill); background: var(--surface-2); overflow: hidden; }
+.progress > div { height: 100%; background: var(--orange); width: 0; transition: width .4s linear; border-radius: var(--pill); }
+.progress.done > div { background: var(--green); }
+.progress.failed > div { background: var(--red); }

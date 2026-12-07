@@ -1,0 +1,38 @@
+/* Form fields and pill buttons (blue = act, outline = secondary, red text = destructive). */
+
+label { display: block; font-size: .8rem; font-weight: 500; color: var(--ink-2); margin-bottom: 4px; }
+.field { margin-bottom: 14px; }
+.field small { display: block; font-weight: 400; }
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=time],
+input[type=search], input[type=file], input:not([type]), select, textarea {
+  width: 100%; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .15s;
+}
+input:hover, select:hover, textarea:hover { border-color: #bdc1c6; }
+textarea { min-height: 72px; }
+input:focus, select:focus, textarea:focus { border-color: var(--blue); outline: 1px solid var(--blue); }
+input[type=checkbox], input[type=radio] { accent-color: var(--blue); width: 16px; height: 16px; vertical-align: -3px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.inline { display: inline-flex; gap: 8px; align-items: center; margin: 0; flex-wrap: wrap; }
+.inline select, .inline input { width: auto; padding: 6px 10px; }
+fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px 4px; margin: 0 0 14px; }
+legend { font-weight: 500; padding: 0 4px; }
+
+/* Buttons: pill-shaped like the map app. Blue = do it, outline = secondary. */
+.btn, button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-weight: 500; font-size: .875rem; cursor: pointer; line-height: 1.2;
+  padding: 8px 18px; min-height: 36px; border: 1px solid var(--line); background: var(--surface); color: var(--blue);
+  border-radius: var(--pill); text-decoration: none; transition: background .15s, box-shadow .15s;
+}
+.btn:hover, button:hover { background: var(--blue-tint); text-decoration: none; }
+.btn.primary, button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn.primary:hover, button.primary:hover { background: var(--blue-dark); box-shadow: var(--shadow-1); }
+.btn.success, button.success { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.success:hover, button.success:hover { background: #137333; }
+.btn.danger, button.danger { color: var(--red); border-color: var(--line); }
+.btn.danger:hover, button.danger:hover { background: var(--red-tint); border-color: var(--red); }
+.btn.small, button.small { padding: 4px 12px; min-height: 28px; font-size: .8rem; }
+.btn.link, button.link { border: 0; background: none; color: var(--blue); padding: 0; min-height: 0; font-weight: 500; }
+.btn.link:hover, button.link:hover { background: none; text-decoration: underline; }
+button:disabled, .btn.disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }

@@ -1,0 +1,12 @@
+/* Key-figure strip (dashboard numbers). */
+
+.figures {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); margin-bottom: 16px; overflow: hidden;
+}
+.figure { padding: 14px 18px; border-right: 1px solid var(--line-soft); }
+.figure:last-child { border-right: 0; }
+.figure .label { font-size: .8rem; color: var(--muted); }
+.figure .value { font-size: 1.6rem; font-weight: 400; margin-top: 2px; color: var(--ink); }
+.figure .value small { font-size: .85rem; }
+.caption { font-size: .8rem; color: var(--muted); margin-top: 6px; }

@@ -1,0 +1,8 @@
+/* Sign-in page. */
+
+.login-wrap { max-width: 400px; margin: 9vh auto; }
+.login-wrap .panel { padding: 36px 36px 28px; border-radius: 16px; }
+.login-wrap h1 { font-size: 1.5rem; text-align: center; margin-top: 12px; }
+.login-wrap .lead { text-align: center; margin-bottom: 22px; }
+.login-mark { display: flex; justify-content: center; }
+.demo { font-size: .8rem; margin-top: 18px; }

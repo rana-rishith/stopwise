@@ -1,0 +1,24 @@
+/* Route Optimizer - minimal "maps" theme.
+   White surfaces on a light grey page, Roboto, one blue for actions and
+   links, and three status colours that always mean the same thing:
+     green  = success      (delivered, completed, approved, sufficient)
+     red    = failure      (failed, late, at risk, unresolved, short)
+     orange = in progress  (dispatched, arrived, running, waiting to send)
+   Neutral grey is for states that are neither (draft, planned, cancelled).
+   Colour is never the only signal: every chip also carries a text label
+   (QUA-8 = accessibility requirement in the SRS). */
+
+/* Stylesheet entry point. Each part lives in its own file; order matters
+   (tokens first, then elements, layout, components, pages, utilities). */
+@import url("base/tokens.css");
+@import url("base/elements.css");
+@import url("layout/frame.css");
+@import url("components/figures.css");
+@import url("components/tables.css");
+@import url("components/forms.css");
+@import url("components/status.css");
+@import url("components/map.css");
+@import url("pages/login.css");
+@import url("pages/driver.css");
+@import url("utilities/print.css");
+@import url("utilities/responsive.css");

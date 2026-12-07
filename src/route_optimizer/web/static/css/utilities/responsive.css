@@ -1,0 +1,17 @@
+/* Phone widths (360 px and up): no sideways page scroll, wide tables scroll in their own box. */
+
+@media (max-width: 640px) {
+  :root { --gutter: 16px; }
+  /* Wide tables scroll sideways inside their own box instead of widening the page. */
+  table { display: block; overflow-x: auto; max-width: 100%; }
+  .topbar-inner { gap: 4px 12px; padding-top: 8px; }
+  .brand span { display: none; }
+  .nav { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; min-height: 44px; }
+  .nav a { white-space: nowrap; }
+  .who .who-name { display: none; }
+  .figure .value { font-size: 1.3rem; }
+  .map { height: 380px; }
+  th, td { padding: 8px; }
+  .panel { padding: 14px; }
+  .login-wrap .panel { padding: 28px 20px; }
+}
