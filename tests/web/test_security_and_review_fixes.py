@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from datetime import timedelta
+from datetime import date, timedelta
 
 from fastapi.testclient import TestClient
 
@@ -72,7 +72,7 @@ def test_date_change_takes_order_off_its_route(session, settings):
 def test_future_plan_is_not_at_risk(client, db):
     """A plan for a later day is judged by its ETAs, not by today's clock (REQ-44)."""
     login(client, DISPATCHER)
-    future = DAY + timedelta(days=30)
+    future = date.today() + timedelta(days=30)  # must stay in the future whenever the suite runs
     with db.SessionLocal() as s:
         for o in s.query(Order).filter_by(order_date=DAY):
             o.order_date = future
