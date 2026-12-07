@@ -2,12 +2,14 @@
 
 **Plan delivery routes with time windows, then run the day from one app.**
 
-![tests](https://github.com/rana-rishith/stopwise/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/rana-rishith/stopwise/actions/workflows/ci.yml/badge.svg)](https://github.com/rana-rishith/stopwise/actions/workflows/ci.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![solver](https://img.shields.io/badge/solver-OR--Tools-orange)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 
 Stopwise plans the delivery routes for one depot and a mixed fleet. It also helps you control the deliveries during the day. You do not need a paid API key. The default map, route and address services are free.
+
+The Python package and the command are named `route-optimizer`. This is the original name of the project.
 
 The planner solves the Capacitated Vehicle Routing Problem with Time Windows (CVRPTW). Each vehicle has a capacity. Each order has a time window. The planner finds routes that obey these limits. It also keeps the total distance short.
 
