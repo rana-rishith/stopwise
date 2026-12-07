@@ -40,7 +40,7 @@ No API key is needed to run the project. Out of the box it uses free services th
 
 ## 2. How the code is organised
 
-The package follows the layers of Class Diagram 3. A layer only calls the layers below it.
+The package is split into layers. A layer only calls the layers below it.
 
 ```
 route-optimizer/
@@ -70,9 +70,9 @@ route-optimizer/
     │       └── js/                       core/ (shared), components/ (map), pages/ (one per screen), sw.js
     ├── api/v1.py                         presentation: REST API (JSON), OpenAPI at /api/docs
     ├── services/                         application: AuthService, OrderService, RoutePlanningService, ...
-    ├── optimizer/                        domain logic: CVRPTW solver, DFD 2.1 to 2.4
+    ├── optimizer/                        domain logic: CVRPTW solver, to 2.4
     ├── repositories/                     persistence: base.py (Repository[T]) + one file per entity
-    ├── models/                           the nine ERD entities, one file each, plus enums.py and base.py
+    ├── models/                           the nine domain entities, one file each, plus enums.py and base.py
     ├── integrations/                     outside services: geocoding.py, routing.py, google_maps.py
     ├── core/                             config, db, security, audit, timeutil
     ├── cli/                              main.py (commands), seed.py (demo data), bench.py
@@ -197,7 +197,7 @@ Check what the running app picked up: open http://127.0.0.1:8000/health. It show
 
 ### Which ones should you connect?
 
-* **For the viva or a demo on your PC:** nothing. The defaults work without an account.
+* **For a demo on your PC:** nothing. The defaults work without an account.
 * **If the OSRM demo server is slow or refuses requests** (it is shared by everyone and has no uptime promise): get a free OpenRouteService key and set `RO_ROUTING_PROVIDER=ors`. The app falls back to the straight-line estimate whenever a routing service fails, and says so on the plan ("estimated travel times").
 * **If many addresses come back unresolved:** also set `RO_GEOCODER=ors`. Its free plan allows 1,000 geocoding requests a day, against Nominatim's 1 per second.
 * **Do not use the Google Maps Platform APIs** (Distance Matrix, Geocoding, Maps JavaScript). They need a billing account. The project only uses free Google Maps navigation links.

@@ -1,6 +1,6 @@
 # Glossary
 
-Every keyword and short form used in the code, the comments and the documents. Terms follow the SRS (IEEE 830) and the project diagrams (ERD, DFD levels 0-2, class, object and activity diagrams).
+Every keyword and short form used in the code, the comments and the documents.
 
 ## Problem and optimisation
 
@@ -16,7 +16,7 @@ Every keyword and short form used in the code, the comments and the documents. T
 | **service time** | minutes/seconds spent at a stop (unloading, signature) |
 | **shift** | maximum route duration of a vehicle, from leaving to returning to the depot |
 | **feasible** | satisfies every constraint: capacity, time windows, depot hours, shift, locks |
-| **lock** | dispatcher's pin of a stop to a vehicle or to a position, honoured on re-optimisation (REQ-26) |
+| **lock** | dispatcher's pin of a stop to a vehicle or to a position, honoured on re-optimisation |
 | **matrix** | DistanceMatrix: pairwise distances (m) and travel times (s) between all nodes |
 | **haversine** | great-circle (straight-line over the Earth) distance between two coordinates |
 | **circuity factor** | multiplier turning straight-line distance into an estimate of road distance (default 1.3) |
@@ -61,13 +61,6 @@ Every keyword and short form used in the code, the comments and the documents. T
 
 | Term | Meaning |
 |---|---|
-| **SRS** | Software Requirements Specification (IEEE 830 / Wiegers template) |
-| **REQ-n** | numbered functional requirement in the SRS |
-| **BR-n** | business rule in the SRS |
-| **CON-n** | design constraint in the SRS |
-| **SEC-n / PER-n / QUA-n / SAF-n / OTH-n** | security, performance, quality, safety and other non-functional requirements |
-| **DFD** | data flow diagram; process 2.0 = route optimisation, 2.1-2.4 its sub-processes |
-| **ERD** | entity-relationship diagram (the nine persistent entities) |
 
 ## Software architecture
 
@@ -85,7 +78,7 @@ Every keyword and short form used in the code, the comments and the documents. T
 | **flush / commit** | flush sends pending SQL; commit makes it permanent |
 | **eager loading** | load related rows in the same query (selectinload) to avoid N+1 queries |
 | **N+1 query** | one query for a list, then one more per item - slow; avoided with eager loading |
-| **Alembic** | database migration tool for SQLAlchemy (OTH-1) |
+| **Alembic** | database migration tool for SQLAlchemy |
 | **migration** | versioned script that changes the database schema |
 | **CLI** | command-line interface (python -m route_optimizer ...) |
 | **ASGI** | Asynchronous Server Gateway Interface - how uvicorn runs FastAPI |
@@ -99,7 +92,7 @@ Every keyword and short form used in the code, the comments and the documents. T
 | **REST** | Representational State Transfer - resource URLs with GET/POST and JSON bodies |
 | **JSON** | JavaScript Object Notation - the API's data format |
 | **CSV** | comma-separated values - spreadsheet import/export format |
-| **UTF-8** | standard Unicode text encoding (REQ-1) |
+| **UTF-8** | standard Unicode text encoding |
 | **BOM** | byte order mark - invisible first character that tells Excel a CSV is UTF-8 |
 | **HTTP 303** | 'See Other' redirect, used after a form post (post/redirect/get) |
 | **PRG** | post/redirect/get - after a form post, redirect so a refresh does not resubmit |
@@ -107,12 +100,12 @@ Every keyword and short form used in the code, the comments and the documents. T
 | **CSRF** | cross-site request forgery; blocked with a per-session token on every form/API write |
 | **XSS** | cross-site scripting; prevented by Jinja auto-escaping |
 | **bearer token** | signed token sent as 'Authorization: Bearer <token>' by API clients |
-| **scrypt** | memory-hard password hashing algorithm (SEC-2) |
+| **scrypt** | memory-hard password hashing algorithm |
 | **salt** | random bytes mixed into a hash so equal passwords hash differently |
-| **lockout** | temporary account lock after repeated failed sign-ins (SEC-3) |
+| **lockout** | temporary account lock after repeated failed sign-ins |
 | **RBAC** | role-based access control - permissions come from the user's role |
-| **audit log** | append-only record of security and plan events (SEC-6) |
-| **IndexedDB** | browser database used as the driver's offline outbox (REQ-34, REQ-41) |
+| **audit log** | append-only record of security and plan events |
+| **IndexedDB** | browser database used as the driver's offline outbox |
 | **service worker** | browser script that caches the driver page so it opens offline |
 
 ## Time
@@ -123,7 +116,7 @@ Every keyword and short form used in the code, the comments and the documents. T
 | **IST** | India Standard Time (UTC+05:30), the default display zone (Asia/Kolkata) |
 | **naive datetime** | datetime without a time zone; treated as UTC here |
 
-## Domain entities (ERD)
+## Domain entities
 
 | Entity | Meaning |
 |---|---|
@@ -145,8 +138,8 @@ Every keyword and short form used in the code, the comments and the documents. T
 | **Planned** | Order on a draft or approved route. |
 | **Dispatched** | Route released to its driver; order is out for delivery. |
 | **Unassigned** | Order the optimiser could not place without breaking a constraint; the reason is stored. |
-| **Unresolved** | Address could not be located; excluded from planning until fixed (REQ-5). |
-| **At risk** | Open stop whose expected arrival is after its window closes (REQ-44). |
+| **Unresolved** | Address could not be located; excluded from planning until fixed. |
+| **At risk** | Open stop whose expected arrival is after its window closes. |
 
 ## Deployment, keys and project layout
 
