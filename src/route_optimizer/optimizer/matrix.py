@@ -1,8 +1,8 @@
-"""DFD process 2.1 - Build Distance Matrix (Class Diagram 2).
+"""Build Distance Matrix.
 
-``DistanceMatrix`` is a transient runtime object (it is not an ERD entity).
+``DistanceMatrix`` is a transient runtime object (it is not stored in the database).
 
-Three metrics are supported (SRS REQ-17, CON-3, OTH-9):
+Three metrics are supported:
 
 * ``osrm``      - road-network travel distances and durations from an OSRM
                   server's Table service. Free; the public demo server is
@@ -17,7 +17,7 @@ Three metrics are supported (SRS REQ-17, CON-3, OTH-9):
 
 ``MatrixCache`` keeps one matrix per planning date on disk, so plan review,
 manual adjustments and live ETA updates reuse it instead of calling the
-routing service again (REQ-17, CON-4).
+routing service again.
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -130,7 +130,7 @@ class DistanceMatrixBuilder:
         self.ors_profile = ors_profile
         self.nodes: list[GeoPoint] = []
 
-    # --- Class Diagram 2 operations -------------------------------------
+    # --- operations -------------------------------------
     @staticmethod
     def haversine(a: GeoPoint, b: GeoPoint) -> float:
         """Great-circle distance in metres."""
@@ -141,7 +141,7 @@ class DistanceMatrixBuilder:
         return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(h))
 
     def build(self, nodes: Sequence[GeoPoint] | None = None) -> DistanceMatrix:
-        """DFD 2.1: build the matrix; falls back to the haversine estimate if the routing service fails."""
+        """Build the matrix; falls back to the haversine estimate if the routing service fails."""
         if nodes is not None:
             self.nodes = list(nodes)
         if self.metric in ("osrm", "ors"):
@@ -293,7 +293,7 @@ class MatrixCache:
         return f"{p.lat:.6f},{p.lng:.6f}"
 
     def get(self, key: str, points: Sequence[GeoPoint]) -> DistanceMatrix:
-        """Matrix for exactly these points, from cache when possible (REQ-17, CON-4)."""
+        """Matrix for exactly these points, from cache when possible."""
         path = self._path(key)
         cached = None
         if path.is_file():

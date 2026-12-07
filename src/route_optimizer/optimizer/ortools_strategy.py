@@ -1,23 +1,23 @@
-"""OrToolsStrategy - a ConstructionStrategy built on Google OR-Tools (CON-2).
+"""OrToolsStrategy - a ConstructionStrategy built on Google OR-Tools.
 
 The same CVRPTW as the rest of the optimiser, expressed in OR-Tools'
 routing library:
 
-* arc cost            = road distance (metres)               REQ-16
-* "Capacity" dimension = per-vehicle capacity                 REQ-13
+* arc cost            = road distance (metres)
+* "Capacity" dimension = per-vehicle capacity
 * "Time" dimension     = travel time + service time at the origin node,
-                         with slack so a vehicle may wait     REQ-14
-* node time windows    = CumulVar(order) in [start, end]      REQ-14
-* depot hours          = start/end cumul in [open, close]     REQ-15
-* shift length         = span upper bound per vehicle         REQ-15
-* vehicle locks        = VehicleVar(order) in {-1, v}         REQ-26
+                         with slack so a vehicle may wait
+* node time windows    = CumulVar(order) in [start, end]
+* depot hours          = start/end cumul in [open, close]
+* shift length         = span upper bound per vehicle
+* vehicle locks        = VehicleVar(order) in {-1, v}
 * position locks       = "Stops" counting dimension, CumulVar fixed
 * disjunctions         = an order may be dropped at a large penalty, so an
                          over-constrained day still returns a plan with
-                         the dropped orders listed            REQ-19
+                         the dropped orders listed
 
 First solution: SAVINGS. Improvement: GUIDED_LOCAL_SEARCH until the time
-budget runs out (REQ-18) or the user cancels (REQ-21). A warm start from
+budget runs out or the user cancels. A warm start from
 the current draft is used when one is given.
 
 Only the visiting sequences are taken from OR-Tools. Timings and
@@ -38,7 +38,7 @@ span             : OR-Tools: end cumul minus start cumul of a route (here, route
 savings          : Clarke-Wright savings heuristic: s(i,j) = d(i,0) + d(0,j) - d(i,j), merge routes
                    with the biggest saving first
 lock             : dispatcher's pin of a stop to a vehicle or to a position, honoured on re-
-                   optimisation (REQ-26)
+                   optimisation
 (Full list: GLOSSARY.md at the repository root.)
 """
 
@@ -91,7 +91,7 @@ class OrToolsStrategy:
 
         dist_idx = routing.RegisterTransitCallback(distance_cb)
         routing.SetArcCostEvaluatorOfAllVehicles(dist_idx)
-        # REQ-16: distance first, vehicle count second. A fixed cost of 1 metre
+        # Distance first, vehicle count second. A fixed cost of 1 metre
         # per used vehicle only breaks ties between equally short plans.
         routing.SetFixedCostOfAllVehicles(1)
 
@@ -111,7 +111,7 @@ class OrToolsStrategy:
             idx = manager.NodeToIndex(node)
             prio = max(0, req.orders[node - 1].priority)
             # Disjunction: the solver may skip this order, paying a huge penalty,
-            # so it only drops orders that really cannot be served (REQ-19).
+            # so it only drops orders that really cannot be served.
             # Higher priority -> slightly higher penalty -> dropped last among
             # otherwise equal choices. Serving more orders always wins first.
             routing.AddDisjunction([idx], DROP_PENALTY + PRIORITY_STEP * prio)
@@ -129,7 +129,7 @@ class OrToolsStrategy:
         for v in range(n_veh):
             tdim.CumulVar(routing.Start(v)).SetRange(c.open_s, c.close_s)
             tdim.CumulVar(routing.End(v)).SetRange(c.open_s, c.close_s)
-            # Span = end time - start time of the route = route duration (shift, REQ-15).
+            # Span = end time - start time of the route = route duration (shift).
             tdim.SetSpanUpperBoundForVehicle(c.max_shift[v], v)
             routing.AddVariableMaximizedByFinalizer(tdim.CumulVar(routing.Start(v)))
             routing.AddVariableMinimizedByFinalizer(tdim.CumulVar(routing.End(v)))
@@ -154,7 +154,7 @@ class OrToolsStrategy:
                 routing.solver().FinishCurrentSearch()
 
         routing.AddAtSolutionCallback(on_solution)
-        # Cancel also works before the first solution is found (REQ-21).
+        # Cancel also works before the first solution is found.
         routing.AddSearchMonitor(routing.solver().CustomLimit(lambda: ctx.cancel.cancelled))
 
         params = pywrapcp.DefaultRoutingSearchParameters()

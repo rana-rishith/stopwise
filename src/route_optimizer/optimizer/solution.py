@@ -1,4 +1,4 @@
-"""Solution (Class Diagram 2): the routes and unassigned orders of one run.
+"""Solution: the routes and unassigned orders of one run.
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -40,13 +40,13 @@ class Solution:
     total_duration: int = 0
     objective_value: float = 0.0
 
-    # --- Class Diagram 2 operations -------------------------------------
+    # --- operations -------------------------------------
     def add_route(self, route: SolutionRoute) -> None:
         """Append a route."""
         self.routes.append(route)
 
     def evaluate(self, constraints) -> float:
-        """Recompute totals. Objective (REQ-16): fewest unassigned orders,
+        """Recompute totals. Objective: fewest unassigned orders,
         then least distance, then fewest vehicles."""
         dist = dur = 0
         for r in self.routes:
@@ -81,7 +81,7 @@ class Solution:
         return sum(1 for r in self.routes if r.nodes)
 
     def key(self, matrix) -> tuple[int, int, int]:
-        """Comparison key (unassigned, distance, vehicles): smaller is better (REQ-16)."""
+        """Comparison key (unassigned, distance, vehicles): smaller is better."""
         return (len(self.unassigned), sum(matrix.route_distance(r.nodes) for r in self.routes), self.vehicles_used)
 
     def copy(self) -> Solution:

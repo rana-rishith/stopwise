@@ -1,6 +1,6 @@
-"""ConstraintSet - every CVRPTW rule in one place (Class Diagram 2).
+"""ConstraintSet - every CVRPTW rule in one place.
 
-Timing rule (REQ-14, REQ-15)
+Timing rule
 ----------------------------
 The vehicle may leave the depot at any time after it opens. A forward pass
 from opening time gives the earliest schedule:
@@ -36,7 +36,7 @@ forward time slack : how long departure can be delayed without making any later 
                      (Savelsbergh)
 feasible           : satisfies every constraint: capacity, time windows, depot hours, shift, locks
 lock               : dispatcher's pin of a stop to a vehicle or to a position, honoured on re-
-                     optimisation (REQ-26)
+                     optimisation
 (Full list: GLOSSARY.md at the repository root.)
 """
 
@@ -94,7 +94,7 @@ class ConstraintSet:
         self.lock_position = [None] + [request.locked_position(k) for k in range(1, n)]
         self.has_locks = any(x is not None for x in self.lock_vehicle)
 
-    # Class Diagram 2 names the capacity and shift limits; these accessors
+    # Names the capacity and shift limits; these accessors
     # expose them per vehicle because the fleet may be mixed.
     def vehicle_capacity(self, vehicle: int) -> int:
         """Capacity of vehicle index v."""
@@ -109,7 +109,7 @@ class ConstraintSet:
         """O(n) check used inside every search loop."""
         if not nodes:
             return True  # an empty route (unused vehicle) is always feasible
-        # 1) Locks (REQ-26): a locked order must be on its vehicle, at its position.
+        # 1) Locks: a locked order must be on its vehicle, at its position.
         if self.has_locks:
             for pos, n in enumerate(nodes, start=1):
                 lv = self.lock_vehicle[n]
@@ -118,14 +118,14 @@ class ConstraintSet:
                 lp = self.lock_position[n]
                 if lp is not None and lp != pos:
                     return False
-        # 2) Capacity (REQ-13): total demand on the route must fit the vehicle.
+        # 2) Capacity: total demand on the route must fit the vehicle.
         demand = self.demand
         load = 0
         for n in nodes:
             load += demand[n]
         if load > self.capacity[vehicle]:
             return False
-        # 3) Time windows (REQ-14): forward pass from depot opening time.
+        # 3) Time windows: forward pass from depot opening time.
         #    Local variables make the loop faster (it runs millions of times).
         time = self.m.travel_time
         tw = self.tw
@@ -149,10 +149,10 @@ class ConstraintSet:
             t += service[n]  # unload, then leave
             prev = n
         t += time[prev][0]  # drive back to the depot
-        # 4) Depot hours (REQ-15): back before the depot closes.
+        # 4) Depot hours: back before the depot closes.
         if t > self.close_s:
             return False
-        # 5) Shift length (REQ-15): leave as late as is safe (forward time slack),
+        # 5) Shift length: leave as late as is safe (forward time slack),
         #    which removes waiting; the shortest possible duration must fit the shift.
         delay = max(0, min(waited, slack, waited + self.close_s - t))
         return (t - self.open_s - delay) <= self.max_shift[vehicle]
@@ -219,7 +219,7 @@ class ConstraintSet:
 
     # ------------------------------------------------------------- diagnostics
     def violations(self, nodes: Sequence[int], vehicle: int) -> list[str]:
-        """Every broken rule on a route, in plain language (REQ-19, REQ-25)."""
+        """Every broken rule on a route, in plain language."""
         out: list[str] = []
         if not nodes:
             return out
@@ -263,7 +263,7 @@ class ConstraintSet:
         return 1000.0 * over_kg + late + over_shift + over_close
 
     def unplaced_reason(self, node: int) -> str:
-        """Reason shown for an order that ended up unassigned (REQ-19)."""
+        """Reason shown for an order that ended up unassigned."""
         lp = self.lock_position[node]
         if lp is not None:
             lv = self.lock_vehicle[node]
@@ -273,7 +273,7 @@ class ConstraintSet:
         return self.singleton_reason(node)
 
     def singleton_reason(self, node: int) -> str:
-        """Why a single order cannot be served by any vehicle (REQ-19)."""
+        """Why a single order cannot be served by any vehicle."""
         max_cap = max(self.capacity) if self.capacity else 0
         if self.demand[node] > max_cap:
             return f"Capacity: demand {self.demand[node]} kg exceeds the largest vehicle ({max_cap} kg)"

@@ -1,4 +1,4 @@
-"""RouteOptimizer - the facade over DFD process 2.0 (Class Diagram 2).
+"""RouteOptimizer - the facade over the optimisation steps.
 
     solve(request)
       |- buildMatrix()   2.1  DistanceMatrixBuilder -> DistanceMatrix
@@ -6,14 +6,13 @@
       |- improve(s)      2.3  RouteImprover -> ImprovementStrategy...
       '- isFeasible(s)   2.4  FeasibilityChecker -> ConstraintSet
 
-Matches Figure 5.2: load data, build the matrix, construct, loop the
+Steps: load data, build the matrix, construct, loop the
 improvement until the time budget expires, check feasibility, return the
 solution with any unassigned orders and their reasons.
 
 Keywords and short forms used in this file
 ------------------------------------------
 facade   : one simple class (RouteOptimizer) in front of a subsystem
-DFD      : data flow diagram; process 2.0 = route optimisation, 2.1-2.4 its sub-processes
 matrix   : DistanceMatrix: pairwise distances (m) and travel times (s) between all nodes
 OR-Tools : Google's open-source operations-research library; its routing solver is one engine
 VND      : variable neighbourhood descent - apply several move types in turn until none improves
@@ -39,7 +38,7 @@ from route_optimizer.optimizer.solution import PlannedRoute, Solution
 
 @dataclass
 class OptimizationResult:
-    """Everything the application stores and shows about one run (REQ-20)."""
+    """Everything the application stores and shows about one run."""
 
     solution: Solution
     routes: list[PlannedRoute]
@@ -78,21 +77,21 @@ class RouteOptimizer:
         self.improver = RouteImprover(make_strategies(self.config.improvement), self.config.max_iterations)
         self._ctx: SearchContext | None = None
 
-    # --- Class Diagram 2 operations -------------------------------------
+    # --- operations -------------------------------------
     def build_matrix(self, request: OptimizationRequest) -> DistanceMatrix:
-        """DFD 2.1."""
+        """Step 1: build the distance matrix."""
         return self.matrix_builder.build(request.points())
 
     def construct(self, request: OptimizationRequest) -> Solution:
-        """DFD 2.2."""
+        """Step 2: build the first routes."""
         return self.constructor.construct(request, self._ctx)
 
     def improve(self, s: Solution) -> Solution:
-        """DFD 2.3."""
+        """Step 3: improve the routes."""
         return self.improver.improve(s, self._ctx)
 
     def is_feasible(self, s: Solution) -> bool:
-        """DFD 2.4: True when the audit finds no violation."""
+        """True when the audit finds no violation."""
         return not self.checker.validate(s)
 
     def solve(

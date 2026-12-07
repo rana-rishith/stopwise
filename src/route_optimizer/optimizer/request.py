@@ -1,6 +1,6 @@
-"""OptimizationRequest and its value objects (Class Diagram 2).
+"""OptimizationRequest and its value objects.
 
-The optimiser is a standalone module (SRS OTH-8): it never imports the web
+The optimiser is a standalone module: it never imports the web
 application or the database. The service layer converts stored Depot,
 Order and Vehicle entities into these plain snapshots.
 
@@ -9,11 +9,11 @@ Conventions used everywhere in the optimiser:
 * Node ``0`` is the depot; node ``k`` (k >= 1) is ``orders[k - 1]``.
 * Times are integer seconds since midnight of the planning day.
 * Distances are integer metres.
-* A time window constrains the *start of service* (SRS REQ-14): a vehicle
+* A time window constrains the *start of service*: a vehicle
   that arrives early waits; arriving after ``window_end`` is infeasible.
 * A vehicle may leave the depot at any time after opening. Its route
   duration (leave depot to return) must not exceed ``max_shift_s``
-  (REQ-15), and it must be back before the depot closes.
+, and it must be back before the depot closes.
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -22,7 +22,7 @@ CVRPTW : Capacitated Vehicle Routing Problem with Time Windows - the planning pr
 node   : a point in the matrix; 0 = depot, k = the k-th order of the request
 TW     : time window - earliest and latest time service may start at a stop
 lock   : dispatcher's pin of a stop to a vehicle or to a position, honoured on re-optimisation
-         (REQ-26)
+
 DTO    : data transfer object - plain data passed between layers (e.g. OrderInput)
 (Full list: GLOSSARY.md at the repository root.)
 """
@@ -56,7 +56,7 @@ class OrderInfo:
     window_start: int
     window_end: int
     priority: int = 0
-    # REQ-26 locks, honoured on re-optimisation (REQ-21)
+    # Locks, honoured on re-optimisation
     locked_vehicle: str | None = None
     locked_position: int | None = None  # 1-based sequence number
     label: str = ""  # shown in messages (e.g. the stop reference)
@@ -87,7 +87,7 @@ class OptimizationRequest:
         """Index vehicles by id for fast lookups."""
         self._vehicle_index = {v.id: i for i, v in enumerate(self.vehicles)}
 
-    # --- Class Diagram 2 operations -------------------------------------
+    # --- operations -------------------------------------
     def validate(self) -> list[str]:
         """Return a list of input errors (empty when the request is valid)."""
         errors: list[str] = []
@@ -185,7 +185,7 @@ class SolverConfig:
     """How the RouteOptimizer facade should run.
 
     ``construction`` picks the ConstructionStrategy: ``"ortools"`` (Google
-    OR-Tools savings + guided local search, the default, SRS CON-2) or
+    OR-Tools savings + guided local search, the default) or
     ``"savings"`` (the project's own Clarke-Wright implementation).
     ``improvement`` lists ImprovementStrategy names applied afterwards.
     """

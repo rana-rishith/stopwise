@@ -6,7 +6,7 @@ Keywords and short forms used in this file
 node     : a point in the matrix; 0 = depot, k = the k-th order of the request
 feasible : satisfies every constraint: capacity, time windows, depot hours, shift, locks
 lock     : dispatcher's pin of a stop to a vehicle or to a position, honoured on re-optimisation
-           (REQ-26)
+
 TW       : time window - earliest and latest time service may start at a stop
 (Full list: GLOSSARY.md at the repository root.)
 """

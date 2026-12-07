@@ -1,4 +1,4 @@
-"""DFD process 2.2 - Construct Initial Routes (Class Diagram 2).
+"""Construct Initial Routes.
 
 ``InitialRouteConstructor`` delegates to a ``ConstructionStrategy``
 (Strategy pattern). Two strategies realise the interface:
@@ -10,7 +10,7 @@
 
 Savings heuristic, step by step
 -------------------------------
-1. Orders locked to a vehicle (REQ-26) seed that vehicle's route.
+1. Orders locked to a vehicle seed that vehicle's route.
 2. Every other order starts on its own route: depot -> i -> depot.
 3. For each ordered pair (i, j) the saving of driving i -> j instead of
    returning to the depot in between is
@@ -22,7 +22,7 @@ Savings heuristic, step by step
    the smallest vehicle that can still run it (best fit).
 6. Routes left without a vehicle are dissolved and their orders are put
    back by cheapest feasible insertion; orders that still fit nowhere are
-   returned as unassigned with the reason (REQ-19).
+   returned as unassigned with the reason.
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -31,10 +31,9 @@ savings          : Clarke-Wright savings heuristic: s(i,j) = d(i,0) + d(0,j) - d
 node             : a point in the matrix; 0 = depot, k = the k-th order of the request
 feasible         : satisfies every constraint: capacity, time windows, depot hours, shift, locks
 lock             : dispatcher's pin of a stop to a vehicle or to a position, honoured on re-
-                   optimisation (REQ-26)
+                   optimisation
 strategy pattern : interchangeable algorithms behind one interface (construction/improvement
                    strategies)
-DFD              : data flow diagram; process 2.0 = route optimisation, 2.1-2.4 its sub-processes
 (Full list: GLOSSARY.md at the repository root.)
 """
 
@@ -60,7 +59,7 @@ class SavingsHeuristic:
     name = "savings"
 
     def __init__(self) -> None:
-        """Keep the last savings list for inspection (useful in the viva demo)."""
+        """Keep the last savings list for inspection (useful for demos and debugging)."""
         self.last_savings: list[tuple[int, int, int]] = []
 
     def compute_savings(self, nodes: list[int], ctx: SearchContext) -> list[tuple[int, int, int]]:
@@ -235,6 +234,6 @@ class InitialRouteConstructor:
         self.strategy = strategy
 
     def construct(self, req: OptimizationRequest, ctx: SearchContext) -> Solution:
-        """DFD 2.2: run the strategy and report progress."""
+        """Run the strategy and report progress."""
         ctx.report("construct", strategy=self.strategy.name)
         return self.strategy.build(req, ctx)

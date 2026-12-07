@@ -1,4 +1,4 @@
-"""DFD process 2.3 - Improve Routes (Class Diagram 2).
+"""Improve Routes.
 
 ``RouteImprover`` applies a list of ``ImprovementStrategy`` objects.
 Each strategy makes first-improvement moves, and every move is checked by
@@ -11,7 +11,7 @@ Strategies
   i and k. Removes self-crossings.
 * ``RelocateStrategy`` (intra- and inter-route): move one order to a new
   position, possibly on another vehicle. Also empties lightly used
-  routes, which lowers the vehicle count (REQ-16, secondary objective).
+  routes, which lowers the vehicle count (secondary objective).
 * ``ExchangeStrategy`` (inter-route): swap two orders between vehicles.
 * ``RuinRecreateStrategy``: uses the remaining time budget to escape local
   optima. Remove a cluster of nearby orders, re-insert them by cheapest
@@ -20,8 +20,8 @@ Strategies
 
 ``RouteImprover`` runs the local strategies in turn (variable
 neighbourhood descent) until none improves, then any perturbation
-strategy until the time budget expires (REQ-18) or the run is cancelled
-(REQ-21). Every accepted local move strictly lowers total distance, so the
+strategy until the time budget expires or the run is cancelled
+. Every accepted local move strictly lowers total distance, so the
 descent always terminates.
 
 Keywords and short forms used in this file
@@ -287,7 +287,7 @@ class RouteImprover:
         return delta < 0
 
     def improve(self, s: Solution, ctx: SearchContext) -> Solution:
-        """DFD 2.3: VND (variable neighbourhood descent), re-insert leftovers, then perturbation."""
+        """VND (variable neighbourhood descent), re-insert leftovers, then perturbation."""
         local = [x for x in self.strategies if not x.perturbation]
         perturb = [x for x in self.strategies if x.perturbation]
         while self.iterations < self.max_iterations and not ctx.should_stop():

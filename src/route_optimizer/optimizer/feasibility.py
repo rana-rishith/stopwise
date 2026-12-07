@@ -1,10 +1,10 @@
-"""DFD process 2.4 - Check Feasibility (Class Diagram 2).
+"""Check Feasibility.
 
 One FeasibilityChecker is shared by every strategy. The native heuristics
 call ``is_feasible`` inside their search loops. Whatever engine produced a
 plan, ``validate`` audits it independently before it is stored, so a bug in
 any strategy (including a mis-modelled OR-Tools constraint) is caught rather
-than dispatched (REQ-12 to REQ-15, REQ-27).
+than dispatched.
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -12,7 +12,6 @@ feasible : satisfies every constraint: capacity, time windows, depot hours, shif
 TW       : time window - earliest and latest time service may start at a stop
 capacity : maximum load (kg) a vehicle may carry on one route
 shift    : maximum route duration of a vehicle, from leaving to returning to the depot
-DFD      : data flow diagram; process 2.0 = route optimisation, 2.1-2.4 its sub-processes
 (Full list: GLOSSARY.md at the repository root.)
 """
 
@@ -41,20 +40,20 @@ class FeasibilityChecker:
         """Use the given ConstraintSet for every check."""
         self.constraints = constraints
 
-    # --- Class Diagram 2 operations (route = (nodes, vehicle)) -----------
+    # --- operations (route = (nodes, vehicle)) -----------
     def check_capacity(self, nodes: Sequence[int], vehicle: int) -> bool:
-        """Capacity rule only (REQ-13)."""
+        """Capacity rule only."""
         c = self.constraints
         return sum(c.demand[n] for n in nodes) <= c.capacity[vehicle]
 
     def check_time_window(self, nodes: Sequence[int], vehicle: int) -> bool:
-        """Time-window rule only (REQ-14)."""
+        """Time-window rule only."""
         if self.constraints.allow_late_arrival:
             return True
         return all(st.late_by == 0 for st in self.constraints.schedule(nodes, vehicle).stops)
 
     def check_shift(self, nodes: Sequence[int], vehicle: int) -> bool:
-        """Shift length and depot closing rule only (REQ-15)."""
+        """Shift length and depot closing rule only."""
         c = self.constraints
         sched = c.schedule(nodes, vehicle)
         return sched.duration <= c.max_shift[vehicle] and sched.return_depot <= c.close_s

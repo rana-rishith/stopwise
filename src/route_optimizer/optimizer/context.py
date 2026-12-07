@@ -18,7 +18,7 @@ from route_optimizer.optimizer.matrix import DistanceMatrix
 
 
 class CancelToken:
-    """Thread-safe flag a caller sets to stop a running optimisation (REQ-21)."""
+    """Thread-safe flag a caller sets to stop a running optimisation."""
 
     def __init__(self) -> None:
         """Wrap a threading.Event so other threads can signal 'stop'."""

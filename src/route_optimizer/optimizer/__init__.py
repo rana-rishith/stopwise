@@ -1,12 +1,11 @@
-"""Optimisation subsystem - DFD process 2.0, Class Diagram 2.
+"""Optimisation subsystem.
 
-Standalone: depends on nothing in the web application (SRS OTH-8).
+Standalone: depends on nothing in the web application.
 
 Keywords and short forms used in this file
 ------------------------------------------
 CVRPTW   : Capacitated Vehicle Routing Problem with Time Windows - the planning problem this system
            solves
-DFD      : data flow diagram; process 2.0 = route optimisation, 2.1-2.4 its sub-processes
 OR-Tools : Google's open-source operations-research library; its routing solver is one engine
 (Full list: GLOSSARY.md at the repository root.)
 """

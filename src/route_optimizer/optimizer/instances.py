@@ -1,4 +1,4 @@
-"""Instance generators and the Solomon benchmark parser (SRS QUA-6).
+"""Instance generators and the Solomon benchmark parser.
 
 Keywords and short forms used in this file
 ------------------------------------------
