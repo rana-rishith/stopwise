@@ -1,15 +1,13 @@
-"""AuthService (Class Diagram 3) and account management (SRS 4.8).
+"""AuthService and account management.
 
 Keywords and short forms used in this file
 ------------------------------------------
 RBAC                                  : role-based access control - permissions come from the user's
                                         role
 lockout                               : temporary account lock after repeated failed sign-ins
-                                        (SEC-3)
-scrypt                                : memory-hard password hashing algorithm (SEC-2)
-audit log                             : append-only record of security and plan events (SEC-6)
-SEC-n / PER-n / QUA-n / SAF-n / OTH-n : security, performance, quality, safety and other non-
-                                        functional requirements
+
+scrypt                                : memory-hard password hashing algorithm
+audit log                             : append-only record of security and plan events
 (Full list: GLOSSARY.md at the repository root.)
 """
 
@@ -29,22 +27,22 @@ from route_optimizer.services.errors import Conflict, Forbidden, NotFound, Servi
 
 A, D, OM, DR = RoleType.ADMINISTRATOR, RoleType.DISPATCHER, RoleType.OPERATIONS_MANAGER, RoleType.DRIVER
 
-# Action -> roles allowed (REQ-50 to REQ-54). Enforced on the server for
-# every request (SEC-5); hiding a button in the page is not the control.
+# Action -> roles allowed. Enforced on the server for
+# every request; hiding a button in the page is not the control.
 PERMISSIONS: dict[str, tuple[RoleType, ...]] = {
     "orders.view": (A, D, OM),
     "orders.edit": (A, D),
     "fleet.view": (A, D, OM),
-    "fleet.edit": (A,),  # REQ-8: administrators maintain depot and fleet
-    "drivers.assign": (A, D),  # REQ-10 assignment happens while planning
+    "fleet.edit": (A,),  # administrators maintain depot and fleet
+    "drivers.assign": (A, D),  # assignment happens while planning
     "plan.view": (A, D, OM),
-    "plan.edit": (A, D),  # REQ-52: create, optimise, adjust, approve, dispatch, recall
-    "reports.view": (A, D, OM),  # REQ-48
-    "users.manage": (A,),  # REQ-51
+    "plan.edit": (A, D),  # create, optimise, adjust, approve, dispatch, recall
+    "reports.view": (A, D, OM),
+    "users.manage": (A,),
     "audit.view": (A,),
-    "stops.execute": (DR, A),  # REQ-53, BR-6 (administrator on a driver's behalf)
+    "stops.execute": (DR, A),  # (administrator on a driver's behalf)
     "pod.view": (A, D, OM, DR),
-    "pod.delete": (A,),  # REQ-42
+    "pod.delete": (A,),
 }
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -58,9 +56,9 @@ class AuthService:
         self.users = UserRepository(session)
         self.drivers = DriverRepository(session)
 
-    # --- Class Diagram 3 operations --------------------------------------
+    # --- operations --------------------------------------
     def authenticate(self, email: str, password: str) -> User:
-        """REQ-49 with lockout after repeated failures (SEC-3)."""
+        """With lockout after repeated failures."""
         user = self.users.find_by_email(email or "")
         # One message for every failure, so the page does not reveal which
         # accounts exist, are locked or are deactivated (the audit log does).
@@ -100,14 +98,14 @@ class AuthService:
         return u.status == RecordStatus.ACTIVE and u.role in PERMISSIONS.get(act, ())
 
     def require(self, u: User, act: str) -> None:
-        """Raise Forbidden (and audit it) when the role lacks the action (REQ-55)."""
+        """Raise Forbidden (and audit it) when the role lacks the action."""
         if not self.authorize(u, act):
             audit.record("authorization_rejected", u.email, action=act, role=u.role.value)
             raise Forbidden("Your role does not allow this action.")
 
     # --- passwords -----------------------------------------------------------
     def check_password_policy(self, password: str) -> None:
-        """Enforce the minimum length (SEC-2: 12 characters)."""
+        """Enforce the minimum length (12 characters)."""
         if len(password or "") < self.settings.password_min_length:
             raise ServiceError(f"Password must be at least {self.settings.password_min_length} characters.")
 
@@ -117,11 +115,11 @@ class AuthService:
             raise ServiceError("Current password is incorrect.")
         self.check_password_policy(new)
         user.password_hash = hash_password(new)
-        user.password_changed_at = utcnow()  # ends other sessions (SEC-4)
+        user.password_changed_at = utcnow()  # ends other sessions
         self.s.commit()
         audit.record("password_changed", user.email)
 
-    # --- account administration (REQ-51) -----------------------------------
+    # --- account administration -----------------------------------
     def create_user(
         self,
         actor: User,

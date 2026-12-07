@@ -1,19 +1,18 @@
-"""PodService (Class Diagram 3) - SRS 4.6 Proof of Delivery Capture.
+"""PodService - proof of delivery capture.
 
-REQ-37 prompted after "delivered", may be skipped
-REQ-38 recipient name (<= 100 chars) and a signature image
-REQ-39 up to three photos, JPEG or PNG, 1 MB or less each
-REQ-40 capturing user, time and device position
-REQ-42 read-only once stored; only an administrator may delete, logged
-SEC-7  files served only through authenticated, time-limited URLs
-BR-8   deleted automatically after the retention period
+Prompted after "delivered", may be skipped
+Recipient name (<= 100 chars) and a signature image
+Up to three photos, JPEG or PNG, 1 MB or less each
+Capturing user, time and device position
+Read-only once stored; only an administrator may delete, logged
+Files served only through authenticated, time-limited URLs
+Deleted automatically after the retention period
 
 Keywords and short forms used in this file
 ------------------------------------------
 POD          : proof of delivery - recipient name, signature, photos, GPS position
 GPS          : Global Positioning System - here, the phone's latitude/longitude
 bearer token : signed token sent as 'Authorization: Bearer <token>' by API clients
-BR-n         : business rule in the SRS
 (Full list: GLOSSARY.md at the repository root.)
 """
 
@@ -99,8 +98,8 @@ class PodService:
             if captured_at is not None and existing is not None and stop.pod.captured_by_user_id == user.id:
                 ex = existing if existing.tzinfo else existing.replace(tzinfo=captured_at.tzinfo)
                 if abs((ex - captured_at).total_seconds()) < 1:
-                    return stop.pod  # REQ-41: the same queued upload replayed - already stored
-            raise Conflict("Proof of delivery for this stop is already stored and is read-only (REQ-42).")
+                    return stop.pod  # the same queued upload replayed - already stored
+            raise Conflict("Proof of delivery for this stop is already stored and is read-only.")
         name = (recipient_name or "").strip()
         if len(name) > 100:
             raise ServiceError("Recipient name must be 100 characters or fewer.")
@@ -144,7 +143,7 @@ class PodService:
         return pod
 
     def verify_gps(self, pod: ProofOfDelivery) -> bool:
-        """Class Diagram 3 name for POD position validation."""
+        """Name for POD position validation."""
         return pod.validate_gps()
 
     def view(self, stop_id: int, user: User) -> ProofOfDelivery | None:
@@ -152,9 +151,9 @@ class PodService:
         self._stop(stop_id, user, write=False)
         return self.pods.find_by_stop(stop_id)
 
-    # --- SEC-7 time-limited file URLs ---------------------------------------
+    # --- time-limited file URLs ---------------------------------------
     def file_token(self, pod: ProofOfDelivery, name: str, user: User) -> str:
-        """Signed, user-bound token for one photo (expires in 15 min, SEC-7)."""
+        """Signed, user-bound token for one photo (expires in 15 min)."""
         return self.signer.dumps({"s": pod.route_stop_id, "f": name, "u": user.id}, salt="pod-file")
 
     def resolve_file(self, token: str, user: User) -> Path:
@@ -170,9 +169,9 @@ class PodService:
             raise NotFound("File not found.")
         return path
 
-    # --- REQ-42 / BR-8 --------------------------------------------------
+    # --- retention --------------------------------------------------
     def delete(self, stop_id: int, user: User, reason: str) -> None:
-        """Administrator-only deletion with a reason, audited (REQ-42)."""
+        """Administrator-only deletion with a reason, audited."""
         if user.role != RoleType.ADMINISTRATOR:
             audit.record("authorization_rejected", user.email, action="pod.delete", stop=stop_id)
             raise Forbidden("Only an administrator can delete proof of delivery.")
@@ -191,7 +190,7 @@ class PodService:
         self.s.delete(pod)
 
     def purge_expired(self, today: date) -> int:
-        """Delete POD older than the retention period (BR-8)."""
+        """Delete POD older than the retention period."""
         cutoff = today - timedelta(days=self.settings.pod_retention_days)
         old = self.pods.find_older_than(cutoff)
         for pod in old:

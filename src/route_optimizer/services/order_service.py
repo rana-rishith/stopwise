@@ -1,16 +1,16 @@
-"""OrderService (Class Diagram 3) - stop and order import, SRS 4.1.
+"""OrderService - stop and order import.
 
-REQ-1  CSV with the required columns, UTF-8
-REQ-2  per-row validation
-REQ-3  rejected rows reported with line number and reason; valid rows kept
-REQ-4  geocoding with stored confidence; low confidence -> unresolved
-REQ-5  unresolved stops excluded from planning; fix address or place on map
-REQ-6  create, view, edit, delete a stop; locked once its plan is dispatched
+CSV with the required columns, UTF-8
+Per-row validation
+Rejected rows reported with line number and reason; valid rows kept
+Geocoding with stored confidence; low confidence -> unresolved
+Unresolved stops excluded from planning; fix address or place on map
+Create, view, edit, delete a stop; locked once its plan is dispatched
 
 Keywords and short forms used in this file
 ------------------------------------------
 CSV       : comma-separated values - spreadsheet import/export format
-UTF-8     : standard Unicode text encoding (REQ-1)
+UTF-8     : standard Unicode text encoding
 BOM       : byte order mark - invisible first character that tells Excel a CSV is UTF-8
 geocoding : turning an address into latitude/longitude
 TW        : time window - earliest and latest time service may start at a stop
@@ -38,7 +38,7 @@ from route_optimizer.services.errors import Conflict, NotFound, ServiceError
 
 log = logging.getLogger(__name__)
 
-# REQ-1 column names. Aliases are accepted so a spreadsheet export works.
+# Column names. Aliases are accepted so a spreadsheet export works.
 REQUIRED = {
     "reference": ("reference", "stop_reference", "stop reference", "ref"),
     "recipient_name": ("recipient_name", "recipient name", "recipient", "customer_name", "name"),
@@ -92,10 +92,10 @@ class OrderService:
         self.orders = OrderRepository(session)
         self.customers = CustomerRepository(session)
 
-    # --- Class Diagram 3 operations --------------------------------------
+    # --- operations --------------------------------------
     @staticmethod
     def validate_window(start: time, end: time) -> None:
-        """Reject a window whose start is after its end (REQ-2)."""
+        """Reject a window whose start is after its end."""
         if start > end:
             raise ServiceError("Earliest delivery time is later than the latest delivery time.")
 
@@ -104,7 +104,7 @@ class OrderService:
         return self.orders.find_unassigned(d)
 
     def create_order(self, o: OrderInput, commit: bool = True) -> Order:
-        """Validate and save one order (REQ-6)."""
+        """Validate and save one order."""
         order = self._build(o)
         self.orders.save(order)
         if commit:
@@ -173,9 +173,9 @@ class OrderService:
             c.geocode_status, c.geocode_confidence = GeocodeStatus.RESOLVED, 1.0
         return c
 
-    # --- REQ-1..3: CSV import -----------------------------------------------
+    # --- CSV import -----------------------------------------------
     def import_csv(self, raw: bytes, default_date: date) -> ImportReport:
-        """Parse, validate row by row, import good rows, report bad ones (REQ-1..3)."""
+        """Parse, validate row by row, import good rows, report bad ones."""
         try:
             text = raw.decode("utf-8-sig")
         except UnicodeDecodeError:
@@ -250,7 +250,7 @@ class OrderService:
         self.s.commit()
         return report
 
-    # --- REQ-4/5: geocoding -----------------------------------------------
+    # --- geocoding -----------------------------------------------
     def geocode_pending(self, geocoder: Geocoder, limit: int = 200) -> int:
         """Resolve customers waiting for coordinates. Returns how many resolved."""
         resolved = 0
@@ -273,7 +273,7 @@ class OrderService:
                 raise Conflict("This customer is on an approved or dispatched route, so the location cannot change now.")
 
     def set_location(self, customer_id: int, lat: float, lng: float) -> Customer:
-        """REQ-5: the dispatcher places the stop on the map."""
+        """The dispatcher places the stop on the map."""
         c = self.customers.find_by_id(customer_id)
         if c is None:
             raise NotFound("Customer not found.")
@@ -298,9 +298,9 @@ class OrderService:
         self.s.commit()
         return c
 
-    # --- REQ-6: edit / delete / cancel --------------------------------------
+    # --- edit / delete / cancel --------------------------------------
     def _editable(self, order_id: int) -> Order:
-        """Order that may still change, or Conflict (REQ-6)."""
+        """Order that may still change, or Conflict."""
         order = self.orders.find_by_id(order_id)
         if order is None:
             raise NotFound("Order not found.")
@@ -311,7 +311,7 @@ class OrderService:
 
     def _take_off_route(self, order: Order) -> None:
         """Remove the order's draft stop; delete the route if it becomes empty
-        (ERD: a route contains at least one stop)."""
+        (a route contains at least one stop)."""
         stop = order.route_stop
         if stop is None:
             return

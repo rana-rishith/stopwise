@@ -1,13 +1,13 @@
-"""DispatchService (Class Diagram 3) - SRS 4.5 Dispatch and Route Execution.
+"""DispatchService - dispatch and route execution.
 
-Figure 5.1 ends with "Dispatch routes to drivers" and "Notify drivers and
-release route sheets"; Figure 5.3 is the driver's side, implemented by
+Ends with "Dispatch routes to drivers" and "Notify drivers and
+release route sheets"; the driver's side is implemented by
 ``mark_arrived`` / ``mark_delivered`` / ``mark_failed`` below.
 
 After every completed stop the ETAs of the remaining stops are recomputed
 from the real completion time with the planner's own timing rule, so a
 driver running late sees later ETAs and the dispatch board flags stops at
-risk (REQ-43, REQ-44).
+risk.
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -15,7 +15,6 @@ ETA  : estimated time of arrival
 POD  : proof of delivery - recipient name, signature, photos, GPS position
 GPS  : Global Positioning System - here, the phone's latitude/longitude
 UTC  : Coordinated Universal Time; all timestamps are stored in UTC
-BR-n : business rule in the SRS
 (Full list: GLOSSARY.md at the repository root.)
 """
 
@@ -55,9 +54,9 @@ class DispatchService:
         self.drivers = DriverRepository(session)
         self.stops = RouteStopRepository(session)
 
-    # --- Class Diagram 3 operations --------------------------------------
+    # --- operations --------------------------------------
     def assign(self, route_id: int, driver_id: int | None) -> Route:
-        """Assign a driver to a route of a not-yet-dispatched plan (REQ-10, BR-4)."""
+        """Assign a driver to a route of a not-yet-dispatched plan."""
         route = self._route(route_id)
         if route.status not in (RouteStatus.DRAFT, RouteStatus.APPROVED):
             raise Conflict("Drivers can only be changed before the plan is dispatched.")
@@ -75,7 +74,7 @@ class DispatchService:
         return route
 
     def release(self, d: date, user: User) -> list[Route]:
-        """Dispatch the approved plan for date ``d`` (REQ-28)."""
+        """Dispatch the approved plan for date ``d``."""
         routes = self.routes.find_by_date(d)
         if not routes:
             raise Conflict("There is no plan for this date.")
@@ -91,7 +90,7 @@ class DispatchService:
         return routes
 
     def recall(self, d: date, user: User) -> list[Route]:
-        """REQ-36: undo dispatch while no stop on the plan is completed."""
+        """Undo dispatch while no stop on the plan is completed."""
         routes = self.routes.find_by_date(d)
         live = [r for r in routes if r.status in (RouteStatus.DISPATCHED, RouteStatus.IN_PROGRESS)]
         if not live or len(live) != len(routes):
@@ -117,7 +116,7 @@ class DispatchService:
         return self._progress(route, now)
 
     def board(self, d: date, now: datetime | None = None) -> list[RouteProgress]:
-        """REQ-43: every dispatched route with its counts and return ETA."""
+        """Every dispatched route with its counts and return ETA."""
         return [self._progress(r, now) for r in self.routes.find_by_date(d) if r.status != RouteStatus.DRAFT]
 
     def _progress(self, route: Route, now: datetime | None) -> RouteProgress:
@@ -136,7 +135,7 @@ class DispatchService:
         nxt = next((s for s in route.stops if s.is_open), None)
         return RouteProgress(route, c["delivered"], c["failed"], c["remaining"], at_risk, nxt)
 
-    # --- driver actions (Figure 5.3) --------------------------------------
+    # --- driver actions --------------------------------------
     def _route(self, route_id: int) -> Route:
         """Route with everything loaded, or NotFound."""
         route = self.routes.find_full(route_id)
@@ -145,7 +144,7 @@ class DispatchService:
         return route
 
     def visible_to(self, route: Route, user: User) -> bool:
-        """REQ-29 / REQ-53: drivers see only their own routes."""
+        """Drivers see only their own routes."""
         if user.role != RoleType.DRIVER:
             return True
         driver = self.drivers.find_by_user(user.id)
@@ -165,17 +164,17 @@ class DispatchService:
             if not self.visible_to(route, user):
                 audit.record("authorization_rejected", user.email, action="stop", stop=stop_id)
                 raise Forbidden("This stop is not on your route.")
-        elif user.role != RoleType.ADMINISTRATOR:  # BR-6
+        elif user.role != RoleType.ADMINISTRATOR:
             audit.record("authorization_rejected", user.email, action="stop", stop=stop_id)
             raise Forbidden("Only the assigned driver or an administrator can record a stop.")
         if route.status not in (RouteStatus.DISPATCHED, RouteStatus.IN_PROGRESS):
             raise Conflict("This route is not active.")
         if not stop.is_open:
-            raise Conflict(f"This stop is already {stop.status.value.lower()}; a completed stop cannot change (REQ-35).")
+            raise Conflict(f"This stop is already {stop.status.value.lower()}; a completed stop cannot change.")
         return stop
 
     def _when(self, recorded_at: datetime | None) -> datetime:
-        """Offline updates carry the device time they were recorded (REQ-34)."""
+        """Offline updates carry the device time they were recorded."""
         now = utcnow()
         if recorded_at is None:
             return now
@@ -187,13 +186,13 @@ class DispatchService:
 
     @staticmethod
     def _position(stop: RouteStop, user: User, lat: float | None, lng: float | None) -> None:
-        """Record who acted and, if valid, the device position (REQ-32)."""
+        """Record who acted and, if valid, the device position."""
         stop.updated_by_user_id = user.id
         if lat is not None and lng is not None and -90 <= lat <= 90 and -180 <= lng <= 180:
             stop.position_lat, stop.position_lng = lat, lng
 
     def already_applied(self, stop_id: int, user: User, action: str, reason: str = "") -> RouteStop | None:
-        """REQ-34: an offline update replayed after it was already applied (for
+        """An offline update replayed after it was already applied (for
         example the response was lost) is answered as a success, not an error,
         so the phone can drop it without losing anything."""
         stop = self.stops.find_full(stop_id)
@@ -231,8 +230,8 @@ class DispatchService:
     def mark_failed(
         self, stop_id: int, user: User, reason: str, lat=None, lng=None, recorded_at: datetime | None = None
     ) -> RouteStop:
-        """Delivery failed with a listed reason (REQ-33); update ETAs."""
-        if reason not in self.settings.failure_reasons:  # REQ-33
+        """Delivery failed with a listed reason; update ETAs."""
+        if reason not in self.settings.failure_reasons:
             raise ServiceError("Choose a failure reason from the list.")
         stop = self._stop_for_action(stop_id, user)
         when = self._when(recorded_at)
@@ -248,7 +247,7 @@ class DispatchService:
         return stop
 
     def _after_stop(self, stop: RouteStop, when: datetime) -> None:
-        """Complete the route when nothing is open (REQ-35), else recompute ETAs."""
+        """Complete the route when nothing is open, else recompute ETAs."""
         route = stop.route
         if route.status == RouteStatus.DISPATCHED:
             route.status = RouteStatus.IN_PROGRESS
@@ -256,7 +255,7 @@ class DispatchService:
         # Updates can arrive out of order (offline replays): always work from the
         # most recently completed stop, never move ETAs backwards.
         latest = max(done, key=lambda s: _aware(s.completed_at)) if done else stop
-        if not any(s.is_open for s in route.stops):  # REQ-35
+        if not any(s.is_open for s in route.stops):
             route.status = RouteStatus.COMPLETED
             route.completed_at = _aware(latest.completed_at) if latest.completed_at else when
             route.eta_return = None

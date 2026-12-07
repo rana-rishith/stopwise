@@ -1,4 +1,4 @@
-"""Service layer (Class Diagram 3): business rules between controllers and repositories."""
+"""Service layer: business rules between controllers and repositories."""
 
 from route_optimizer.integrations.geocoding import GeocodeResult, NominatimGeocoder, NullGeocoder, make_geocoder
 from route_optimizer.services.auth_service import PERMISSIONS, AuthService

@@ -1,8 +1,8 @@
-"""ReportService - SRS 4.7 Tracking, Reporting and Export.
+"""ReportService - tracking, reporting and export.
 
-REQ-45 planned against actual for one plan
-REQ-46 summary over a date range, with every failed stop and its reason
-REQ-47 CSV export, one row per stop
+Planned against actual for one plan
+Summary over a date range, with every failed stop and its reason
+CSV export, one row per stop
 
 Keywords and short forms used in this file
 ------------------------------------------

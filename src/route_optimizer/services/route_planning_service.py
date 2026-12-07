@@ -1,11 +1,11 @@
-"""RoutePlanningService (Class Diagram 3) - SRS 4.3 and 4.4.
+"""RoutePlanningService - plan, review, approve and dispatch routes.
 
 The only class that talks to the optimisation subsystem: it turns stored
 Orders and Vehicles into an OptimizationRequest, calls
 RouteOptimizer.solve(), and persists the returned Solution as Route and
-RouteStop records (Figure 5.1, "Persist routes, stops and ETAs").
+RouteStop records ("Persist routes, stops and ETAs").
 
-Plan life cycle (BR-1): a plan is the set of routes for one date.
+Plan life cycle: a plan is the set of routes for one date.
 DRAFT -> APPROVED -> DISPATCHED -> IN_PROGRESS -> COMPLETED; the only way
 back is recalling a dispatched plan before any stop is completed.
 
@@ -14,9 +14,8 @@ Keywords and short forms used in this file
 CVRPTW : Capacitated Vehicle Routing Problem with Time Windows - the planning problem this system
          solves
 lock   : dispatcher's pin of a stop to a vehicle or to a position, honoured on re-optimisation
-         (REQ-26)
+
 matrix : DistanceMatrix: pairwise distances (m) and travel times (s) between all nodes
-BR-n   : business rule in the SRS
 facade : one simple class (RouteOptimizer) in front of a subsystem
 (Full list: GLOSSARY.md at the repository root.)
 """
@@ -64,7 +63,7 @@ from route_optimizer.services.errors import Conflict, NotFound, ServiceError
 
 @dataclass
 class CapacityCheck:
-    """Figure 5.1: 'Check fleet capacity against total demand'."""
+    """'Check fleet capacity against total demand'."""
 
     orders: int
     total_demand: float
@@ -131,7 +130,7 @@ class RoutePlanningService:
         return [o for o in out if o.status == OrderStatus.PENDING or (o.route_stop and o.route_stop.route.status == RouteStatus.DRAFT)]
 
     def capacity_check(self, d: date, vehicle_ids: list[int] | None = None) -> CapacityCheck:
-        """Total demand vs selected fleet capacity (Figure 5.1)."""
+        """Total demand vs selected fleet capacity."""
         orders = self.plannable_orders(d)
         resolved = [o for o in orders if o.customer.is_resolved]
         vehicles = self._vehicles(d, vehicle_ids)
@@ -151,13 +150,13 @@ class RoutePlanningService:
         return available
 
     def _assert_editable_plan(self, d: date) -> list[Route]:
-        """Refuse when part of the plan is already approved or dispatched (BR-1)."""
+        """Refuse when part of the plan is already approved or dispatched."""
         routes = self.routes.find_by_date(d)
         frozen = [r for r in routes if r.status != RouteStatus.DRAFT]
         if frozen:
             raise Conflict(
                 f"The plan for {d.isoformat()} is already {plan_status(routes).lower()}. "
-                "Only a draft plan can be optimised or adjusted (BR-1)."
+                "Only a draft plan can be optimised or adjusted."
             )
         return routes
 
@@ -167,11 +166,11 @@ class RoutePlanningService:
         """Convert stored orders/vehicles/depot (+ locks) into an OptimizationRequest."""
         depot = self._depot()
         drafts = self._assert_editable_plan(d)
-        orders = [o for o in self.plannable_orders(d) if o.customer.is_resolved]  # REQ-5, BR-5
+        orders = [o for o in self.plannable_orders(d) if o.customer.is_resolved]
         if not orders:
             raise ServiceError(f"There are no resolved pending orders for {d.isoformat()}.")
         vehicles = self._vehicles(d, vehicle_ids)
-        # Locked stops keep their vehicle even if it was not ticked (REQ-26).
+        # Locked stops keep their vehicle even if it was not ticked.
         locked_vehicle_ids = {
             o.route_stop.route.vehicle_id for o in orders if o.route_stop and o.route_stop.lock != LockType.NONE
         }
@@ -276,7 +275,7 @@ class RoutePlanningService:
         return self.save_plan(d, result, by_id, veh_by_id, engine, driver_for_vehicle or {}, user)
 
     def _check_driver_pairs(self, d: date, pairs: dict[int, int]) -> None:
-        """REQ-10: at most one driver per vehicle and one vehicle per driver."""
+        """At most one driver per vehicle and one vehicle per driver."""
         drivers = [x for x in pairs.values() if x]
         if len(drivers) != len(set(drivers)):
             raise ServiceError("The same driver is paired with more than one vehicle.")
@@ -388,7 +387,7 @@ class RoutePlanningService:
         )
 
     def replan(self, route_id: int, time_limit_s: int = 10) -> Route:
-        """Re-sequence one draft route on its own vehicle (Class Diagram 3)."""
+        """Re-sequence one draft route on its own vehicle."""
         route = self._draft_route(route_id)
         d = route.route_date
         orders = {str(s.order_id): s.order for s in route.stops}
@@ -439,8 +438,8 @@ class RoutePlanningService:
         return ConstraintSet(req, matrix), stops
 
     def recompute_route(self, route: Route) -> list[str]:
-        """Recompute ETAs, loads and totals (REQ-23, REQ-24). Returns the
-        route's constraint violations as warnings (REQ-25)."""
+        """Recompute ETAs, loads and totals. Returns the
+        route's constraint violations as warnings."""
         route.resequence()
         if not route.stops:
             return []
@@ -465,7 +464,7 @@ class RoutePlanningService:
         return cs.violations(list(range(1, len(stops) + 1)), 0)
 
     def route_violations(self, route: Route) -> list[str]:
-        """Plain-language violations of a stored route (REQ-25)."""
+        """Plain-language violations of a stored route."""
         if not route.stops:
             return []
         cs, stops = self._constraints_for(route)
@@ -478,7 +477,7 @@ class RoutePlanningService:
         if route is None:
             raise NotFound("Route not found.")
         if route.status != RouteStatus.DRAFT:
-            raise Conflict("Only a draft plan can be adjusted (BR-1).")
+            raise Conflict("Only a draft plan can be adjusted.")
         return route
 
     def _draft_stop(self, stop_id: int) -> RouteStop:
@@ -487,14 +486,14 @@ class RoutePlanningService:
         if stop is None:
             raise NotFound("Stop not found.")
         if stop.route.status != RouteStatus.DRAFT:
-            raise Conflict("Only a draft plan can be adjusted (BR-1).")
+            raise Conflict("Only a draft plan can be adjusted.")
         return stop
 
     def _finish(self, *routes: Route) -> dict[int, list[str]]:
         """Delete empty routes, recompute the others and commit."""
         warnings = {}
         for r in {r.id: r for r in routes if r is not None}.values():
-            if not r.stops:  # ERD: a route contains at least one stop
+            if not r.stops:  # a route contains at least one stop
                 self.s.delete(r)
                 continue
             warnings[r.id] = self.recompute_route(r)
@@ -502,7 +501,7 @@ class RoutePlanningService:
         return warnings
 
     def move_stop(self, stop_id: int, target_route_id: int, position: int | None = None) -> dict[int, list[str]]:
-        """Move a stop to another route or position (REQ-24); warns, never blocks (REQ-25)."""
+        """Move a stop to another route or position; warns, never blocks."""
         stop = self._draft_stop(stop_id)
         source = stop.route
         target = self._draft_route(target_route_id)
@@ -547,7 +546,7 @@ class RoutePlanningService:
         if order.status != OrderStatus.PENDING or order.route_stop is not None:
             raise Conflict("Only an unassigned pending order can be added to a route.")
         if not order.customer.is_resolved:
-            raise ServiceError("This stop has no coordinates yet (REQ-5).")
+            raise ServiceError("This stop has no coordinates yet.")
         route = self._draft_route(route_id)
         if order.order_date != route.route_date:
             raise ServiceError("The order is for a different date.")
@@ -566,15 +565,15 @@ class RoutePlanningService:
         return self.move_stop(stop.id, route.id, best + 1)
 
     def set_lock(self, stop_id: int, lock: LockType) -> RouteStop:
-        """Set NONE / VEHICLE / POSITION lock on a stop (REQ-26)."""
+        """Set NONE / VEHICLE / POSITION lock on a stop."""
         stop = self._draft_stop(stop_id)
         stop.lock = lock
         self.s.commit()
         return stop
 
-    # ------------------------------------------------------------ approval (REQ-27)
+    # ------------------------------------------------------------ approval
     def approve(self, d: date, user: User) -> list[Route]:
-        """Approve the whole draft if no route has violations (REQ-27)."""
+        """Approve the whole draft if no route has violations."""
         routes = self.routes.find_by_date(d)
         drafts = [r for r in routes if r.status == RouteStatus.DRAFT]
         if not drafts:

@@ -1,4 +1,4 @@
-"""Versioned REST interface (SRS 3.3, 3.4, QUA-5). OpenAPI at /api/v1/openapi.json.
+"""Versioned REST interface (3.4). OpenAPI at /api/v1/openapi.json.
 
 Authentication: ``POST /api/v1/auth/token`` returns a bearer token for the
 ``Authorization`` header. The browser screens reuse their session cookie
@@ -14,7 +14,6 @@ bearer token : signed token sent as 'Authorization: Bearer <token>' by API clien
 CSRF         : cross-site request forgery; blocked with a per-session token on every form/API write
 ETA          : estimated time of arrival
 POD          : proof of delivery - recipient name, signature, photos, GPS position
-REQ-n        : numbered functional requirement in the SRS
 (Full list: GLOSSARY.md at the repository root.)
 """
 
@@ -146,14 +145,14 @@ def route_json(r: Route, now_s: int | None = None) -> dict:
 
 
 def _now_s(request: Request) -> int:
-    """Current time as seconds since local midnight in the configured time zone (BR-10)."""
+    """Current time as seconds since local midnight in the configured time zone."""
     return seconds_of_day(now_utc(), request.app.state.settings.timezone)
 
 
 # ---------------------------------------------------------------- auth
 @router.post("/auth/token")
 def token(body: TokenIn, request: Request, db: Session = Depends(get_db)):
-    """POST /auth/token: exchange email + password for a bearer token (SRS 3.4)."""
+    """POST /auth/token: exchange email + password for a bearer token."""
     settings = request.app.state.settings
     user = AuthService(db, settings).authenticate(body.email, body.password)
     return {"access_token": issue_token(settings, user), "token_type": "bearer", "expires_in": settings.session_max_age_h * 3600}
@@ -174,7 +173,7 @@ def list_orders(order_date: date, status: OrderStatus | None = None, user: User 
 
 @router.post("/orders", status_code=201)
 def create_order(body: OrderIn, request: Request, user: User = Depends(requires("orders.edit", api=True)), db: Session = Depends(get_db)):
-    """POST /orders: create one order (REQ-6)."""
+    """POST /orders: create one order."""
     o = OrderService(db, request.app.state.settings).create_order(
         OrderInput(
             reference=body.reference, recipient_name=body.recipient_name, address=body.address, demand=body.demand,
@@ -190,7 +189,7 @@ async def import_orders(
     request: Request, file: UploadFile = File(...), order_date: date = Form(...),
     user: User = Depends(requires("orders.edit", api=True)), db: Session = Depends(get_db),
 ):
-    """POST /orders/import: CSV (comma-separated values) import with a per-row report (REQ-1..3)."""
+    """POST /orders/import: CSV (comma-separated values) import with a per-row report."""
     raw = await file.read(5 * 1024 * 1024 + 1)
     if len(raw) > 5 * 1024 * 1024:
         raise ServiceError("The file is larger than 5 MB.")
@@ -236,7 +235,7 @@ def job_status(job_id: str, request: Request, user: User = Depends(requires("pla
 
 @router.post("/jobs/{job_id}/cancel")
 def job_cancel(job_id: str, request: Request, user: User = Depends(requires("plan.edit", api=True))):
-    """POST /jobs/{id}/cancel: stop a running optimisation (REQ-21)."""
+    """POST /jobs/{id}/cancel: stop a running optimisation."""
     job = request.app.state.jobs.cancel(job_id)
     if job is None:
         raise NotFound("Job not found.")
@@ -245,14 +244,14 @@ def job_cancel(job_id: str, request: Request, user: User = Depends(requires("pla
 
 @router.post("/stops/{stop_id}/move")
 def move(stop_id: int, body: MoveIn, request: Request, user: User = Depends(requires("plan.edit", api=True)), db: Session = Depends(get_db)):
-    """POST /stops/{id}/move: manual adjustment, move a stop to another route/position (REQ-24)."""
+    """POST /stops/{id}/move: manual adjustment, move a stop to another route/position."""
     warnings = RoutePlanningService(db, request.app.state.settings).move_stop(stop_id, body.route_id, body.position)
     return {"warnings": {str(k): v for k, v in warnings.items()}}
 
 
 @router.post("/plans/{plan_date}/approve")
 def approve(plan_date: date, request: Request, user: User = Depends(requires("plan.edit", api=True)), db: Session = Depends(get_db)):
-    """POST /plans/{date}/approve: approve the draft plan if it has no violations (REQ-27)."""
+    """POST /plans/{date}/approve: approve the draft plan if it has no violations."""
     request.app.state.jobs.assert_idle(plan_date)
     routes = RoutePlanningService(db, request.app.state.settings).approve(plan_date, user)
     return {"approved": [r.id for r in routes]}
@@ -260,14 +259,14 @@ def approve(plan_date: date, request: Request, user: User = Depends(requires("pl
 
 @router.post("/plans/{plan_date}/dispatch")
 def dispatch(plan_date: date, request: Request, user: User = Depends(requires("plan.edit", api=True)), db: Session = Depends(get_db)):
-    """POST /plans/{date}/dispatch: release the approved plan to drivers (REQ-28)."""
+    """POST /plans/{date}/dispatch: release the approved plan to drivers."""
     routes = DispatchService(db, request.app.state.settings).release(plan_date, user)
     return {"dispatched": [r.id for r in routes]}
 
 
 @router.post("/plans/{plan_date}/recall")
 def recall(plan_date: date, request: Request, user: User = Depends(requires("plan.edit", api=True)), db: Session = Depends(get_db)):
-    """POST /plans/{date}/recall: undo dispatch while no stop is completed (REQ-36)."""
+    """POST /plans/{date}/recall: undo dispatch while no stop is completed."""
     routes = DispatchService(db, request.app.state.settings).recall(plan_date, user)
     return {"recalled": [r.id for r in routes]}
 
@@ -275,7 +274,7 @@ def recall(plan_date: date, request: Request, user: User = Depends(requires("pla
 # ---------------------------------------------------------------- execution (4.5)
 @router.get("/routes/{route_id}")
 def get_route(route_id: int, request: Request, user: User = Depends(api_user), db: Session = Depends(get_db)):
-    """GET /routes/{id}: one route; drivers only see their own (REQ-29, REQ-53)."""
+    """GET /routes/{id}: one route; drivers only see their own."""
     route = RouteRepository(db).find_full(route_id)
     ds = DispatchService(db, request.app.state.settings)
     if route is None or not ds.visible_to(route, user):
@@ -289,7 +288,7 @@ def _stop_action(action: str, stop_id: int, body: StatusIn, request: Request, us
     """Shared body of the three driver status endpoints (arrived / delivered / failed)."""
     svc = DispatchService(db, request.app.state.settings)
     done = svc.already_applied(stop_id, user, action, body.reason)
-    if done is not None:  # replay of an update that is already stored (REQ-34)
+    if done is not None:  # replay of an update that is already stored
         return {"stop": stop_json(done, _now_s(request)), "route": route_json(done.route, _now_s(request)), "already_applied": True}
     kw = dict(lat=body.latitude, lng=body.longitude, recorded_at=body.recorded_at)
     if action == "arrived":
@@ -303,19 +302,19 @@ def _stop_action(action: str, stop_id: int, body: StatusIn, request: Request, us
 
 @router.post("/stops/{stop_id}/arrived")
 def stop_arrived(stop_id: int, body: StatusIn, request: Request, user: User = Depends(requires("stops.execute", api=True)), db: Session = Depends(get_db)):
-    """POST /stops/{id}/arrived: driver reached the stop (REQ-32)."""
+    """POST /stops/{id}/arrived: driver reached the stop."""
     return _stop_action("arrived", stop_id, body, request, user, db)
 
 
 @router.post("/stops/{stop_id}/delivered")
 def stop_delivered(stop_id: int, body: StatusIn, request: Request, user: User = Depends(requires("stops.execute", api=True)), db: Session = Depends(get_db)):
-    """POST /stops/{id}/delivered: driver delivered the parcel (REQ-32)."""
+    """POST /stops/{id}/delivered: driver delivered the parcel."""
     return _stop_action("delivered", stop_id, body, request, user, db)
 
 
 @router.post("/stops/{stop_id}/failed")
 def stop_failed(stop_id: int, body: StatusIn, request: Request, user: User = Depends(requires("stops.execute", api=True)), db: Session = Depends(get_db)):
-    """POST /stops/{id}/failed: delivery failed, with a reason from the list (REQ-33)."""
+    """POST /stops/{id}/failed: delivery failed, with a reason from the list."""
     return _stop_action("failed", stop_id, body, request, user, db)
 
 
@@ -332,7 +331,7 @@ async def pod_upload(
     user: User = Depends(requires("stops.execute", api=True)),
     db: Session = Depends(get_db),
 ):
-    """POST /stops/{id}/pod: store proof of delivery - name, signature, photos (REQ-37..41)."""
+    """POST /stops/{id}/pod: store proof of delivery - name, signature, photos."""
     settings = request.app.state.settings
     data = [await f.read(settings.max_photo_bytes + 1) for f in photos[:4] if f.filename]
     pod = PodService(db, settings).store(stop_id, user, recipient_name, signature_data, data, latitude, longitude, captured_at)
@@ -342,7 +341,7 @@ async def pod_upload(
 # ---------------------------------------------------------------- tracking (4.7)
 @router.get("/board/{plan_date}")
 def board(plan_date: date, request: Request, user: User = Depends(requires("plan.view", api=True)), db: Session = Depends(get_db)):
-    """GET /board/{date}: dispatch board rows - counts, next stop, at-risk stops (REQ-43, REQ-44)."""
+    """GET /board/{date}: dispatch board rows - counts, next stop, at-risk stops."""
     now_s = _now_s(request)
     rows = DispatchService(db, request.app.state.settings).board(plan_date)
     return [
@@ -360,13 +359,13 @@ def board(plan_date: date, request: Request, user: User = Depends(requires("plan
 
 @router.get("/reports/plan/{plan_date}")
 def report_plan(plan_date: date, request: Request, user: User = Depends(requires("reports.view", api=True)), db: Session = Depends(get_db)):
-    """GET /reports/plan/{date}: planned against actual for one plan (REQ-45)."""
+    """GET /reports/plan/{date}: planned against actual for one plan."""
     return ReportService(db, request.app.state.settings).plan_vs_actual(plan_date).__dict__
 
 
 @router.get("/reports/range")
 def report_range(start: date, end: date, request: Request, user: User = Depends(requires("reports.view", api=True)), db: Session = Depends(get_db)):
-    """GET /reports/range: totals, success rate and failures over a date range (REQ-46)."""
+    """GET /reports/range: totals, success rate and failures over a date range."""
     rep = ReportService(db, request.app.state.settings).range_report(start, end)
     return {
         "start": start.isoformat(), "end": end.isoformat(), "plans": rep.plans, "routes": rep.routes, "stops": rep.stops,

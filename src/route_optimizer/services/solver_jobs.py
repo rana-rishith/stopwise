@@ -1,4 +1,4 @@
-"""Background optimisation runs with progress and cancel (REQ-18, REQ-21).
+"""Background optimisation runs with progress and cancel.
 
 The solver can take up to the full time budget, so it runs on a worker
 thread with its own database session. The browser polls the job for

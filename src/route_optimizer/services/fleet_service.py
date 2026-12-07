@@ -1,9 +1,9 @@
-"""FleetService - SRS 4.2 Fleet, Depot and Driver Management.
+"""FleetService - fleet, depot and driver management.
 
-REQ-7  one depot with address, coordinates, opening and closing time
-REQ-8  vehicles with registration, capacity and shift length; deactivate
-REQ-9  mark a vehicle unavailable so planning leaves it out
-REQ-11 vehicles and drivers used by any plan are deactivated, not deleted
+One depot with address, coordinates, opening and closing time
+Vehicles with registration, capacity and shift length; deactivate
+Mark a vehicle unavailable so planning leaves it out
+Vehicles and drivers used by any plan are deactivated, not deleted
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -111,9 +111,9 @@ class FleetService:
         return v
 
     def delete_vehicle(self, vehicle_id: int) -> None:
-        """Delete only if no plan uses it (REQ-11)."""
+        """Delete only if no plan uses it."""
         if self.vehicles.is_referenced(vehicle_id):
-            raise Conflict("This vehicle is used by a plan, so it can only be deactivated (REQ-11).")
+            raise Conflict("This vehicle is used by a plan, so it can only be deactivated.")
         self.vehicles.delete(vehicle_id)
         self.s.commit()
 
@@ -140,7 +140,7 @@ class FleetService:
     def delete_driver(self, driver_id: int) -> None:
         """Delete only if no plan uses it; deactivate the linked account."""
         if self.drivers.is_referenced(driver_id):
-            raise Conflict("This driver is on a plan, so they can only be deactivated (REQ-11).")
+            raise Conflict("This driver is on a plan, so they can only be deactivated.")
         d = self.drivers.find_by_id(driver_id)
         if d is None:
             raise NotFound("Driver not found.")
