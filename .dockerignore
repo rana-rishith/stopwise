@@ -1,0 +1,28 @@
+# Keep the build context small and keep secrets out of images.
+# The image is built from pyproject.toml, README.md and src/ only.
+.env
+.env.*
+!.env.example
+.git
+.github
+.claude
+.venv
+venv
+data
+bench
+tests
+docs
+scripts
+**/__pycache__
+**/*.py[cod]
+*.egg-info
+build
+dist
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+.vscode
+.idea
+*.tar.gz
+skills-lock.json
