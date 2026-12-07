@@ -11,6 +11,8 @@ Stopwise plans the delivery routes for one depot and a mixed fleet. It also help
 
 The Python package and the command are named `route-optimizer`. This is the original name of the project.
 
+![Three optimised delivery routes from one depot, shown on a map of Jaipur](docs/images/review.png)
+
 The planner solves the Capacitated Vehicle Routing Problem with Time Windows (CVRPTW). Each vehicle has a capacity. Each order has a time window. The planner finds routes that obey these limits. It also keeps the total distance short.
 
 ## What the app does
@@ -23,6 +25,14 @@ The planner solves the Capacitated Vehicle Routing Problem with Time Windows (CV
 | Send the routes to the drivers. | **Dispatch board** | You see the progress of each route and the stops that are at risk. |
 | Make the deliveries with a phone. | **/driver** | The driver gets the next stop, a Google Maps link, and a signature and photo form. The page works offline. |
 | Compare the plan with the actual day. | **Reports** | You get the success rate, the failed stops and a CSV export. |
+
+## Screenshots
+
+| Plan builder | Dispatch board | Driver phone |
+|---|---|---|
+| ![Orders, vehicles, drivers and a capacity check before the planner starts](docs/images/plan-builder.png) | ![Progress of each route, next stop and ETA](docs/images/dispatch-board.png) | ![The next stop with navigation and delivery buttons](docs/images/driver-phone.png) |
+
+The screenshots show the demo data. The map tiles are from OpenStreetMap.
 
 ## Start the app
 
