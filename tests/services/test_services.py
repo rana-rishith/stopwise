@@ -39,9 +39,9 @@ def test_geocoding_threshold(session, settings):
     assert svc.geocode_pending(geo) == 1
     session.refresh(a.customer)
     session.refresh(b.customer)
-    assert a.customer.geocode_status == GeocodeStatus.RESOLVED  # REQ-4
+    assert a.customer.geocode_status == GeocodeStatus.RESOLVED
     assert b.customer.geocode_status == GeocodeStatus.UNRESOLVED and b.customer.geocode_confidence == 0.3
-    # REQ-5: excluded from planning until placed on the map
+    # Excluded from planning until placed on the map
     planner = RoutePlanningService(session, settings)
     assert planner.capacity_check(DAY).unresolved == 1
     svc.set_location(b.customer.id, 26.95, 75.81)
@@ -99,7 +99,7 @@ def test_eta_recomputed_when_driver_is_late(session, settings):
     ds._when = lambda recorded_at: late  # treat the test clock as "now"
     ds.mark_delivered(first.id, driver_user)
     session.refresh(second)
-    assert second.eta > planned_second  # REQ-43/44: ETAs follow reality
+    assert second.eta > planned_second  # ETAs follow reality
     assert first.status == StopStatus.DELIVERED
 
 
@@ -117,7 +117,7 @@ def test_pod_rejects_bad_files(session, settings):
     pods = PodService(session, settings)
     with pytest.raises(ServiceError, match="after the stop is marked delivered"):
         pods.store(stop.id, admin, "Name")
-    ds.mark_delivered(stop.id, admin)  # BR-6: administrator on the driver's behalf
+    ds.mark_delivered(stop.id, admin)  # administrator on the driver's behalf
     with pytest.raises(ServiceError, match="JPEG or PNG"):
         pods.store(stop.id, admin, "Name", photos=[b"GIF89a...."])
     with pytest.raises(ServiceError, match="1 MB"):

@@ -21,7 +21,7 @@ def test_cookie_useless_after_sign_out(client, app):
     thief = TestClient(app)
     thief.cookies.set("ro_session", cookie)
     r = thief.get("/admin/users", follow_redirects=False)
-    assert r.status_code == 303 and "/login" in r.headers["location"]  # SEC-4
+    assert r.status_code == 303 and "/login" in r.headers["location"]
 
 
 def test_bearer_token_useless_after_sign_out(client, app):
@@ -32,7 +32,7 @@ def test_bearer_token_useless_after_sign_out(client, app):
     login(client, ADMIN)
     tok = re.search(r'name="csrf" value="([^"]+)"', client.get("/").text).group(1)
     client.post("/logout", data={"csrf": tok})
-    assert api.get("/api/v1/me", headers=h).status_code == 401  # SEC-4
+    assert api.get("/api/v1/me", headers=h).status_code == 401
 
 
 def test_login_rejects_backslash_redirect(client):
@@ -88,7 +88,7 @@ def test_date_change_takes_order_off_its_route(session, settings):
 
 
 def test_future_plan_is_not_at_risk(client, db):
-    """A plan for a later day is judged by its ETAs, not by today's clock (REQ-44)."""
+    """A plan for a later day is judged by its ETAs, not by today's clock."""
     login(client, DISPATCHER)
     future = date.today() + timedelta(days=30)  # must stay in the future whenever the suite runs
     with db.SessionLocal() as s:

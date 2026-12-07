@@ -1,4 +1,4 @@
-"""Application tests: the delivery-day workflow of Figure 5.1 and 5.3 through
+"""Application tests: the delivery-day workflow (staff and driver) through
 HTTP, plus access control and security requirements."""
 
 from __future__ import annotations
@@ -63,14 +63,14 @@ def test_full_delivery_day(client, db):
         stop_id = r1.stops[-1].id
         r2_id = r2.id
     tok = form_token(client, f"/plan/review?date={DAY}")
-    # REQ-24: move a stop between routes, then lock and unassign another
+    # Move a stop between routes, then lock and unassign another
     assert client.post(f"/plan/stops/{stop_id}/move", data={"csrf": tok, "route_id": r2_id, "position": "1"}, follow_redirects=False).status_code == 303
     assert client.post(f"/plan/stops/{stop_id}/lock", data={"csrf": tok, "lock": "VEHICLE"}, follow_redirects=False).status_code == 303
     plan = client.get(f"/api/v1/plans/{DAY}").json()
     moved = next(s for r in plan["routes"] if r["id"] == r2_id for s in r["stops"] if s["id"] == stop_id)
     assert moved["sequence"] == 1 and moved["lock"] == "VEHICLE"
 
-    # Fix any warnings the manual move created by re-sequencing, then approve (REQ-27)
+    # Fix any warnings the manual move created by re-sequencing, then approve
     for r in plan["routes"]:
         if r["warnings"]:
             client.post(f"/plan/routes/{r['id']}/replan", data={"csrf": tok}, follow_redirects=False)
@@ -82,18 +82,18 @@ def test_full_delivery_day(client, db):
     assert r.status_code == 303
     assert client.get(f"/api/v1/plans/{DAY}").json()["status"] == "APPROVED"
 
-    # REQ-28: every route needs a driver; the builder paired them already
+    # Every route needs a driver; the builder paired them already
     r = client.post("/plan/dispatch", data={"csrf": tok, "date": DAY.isoformat()}, follow_redirects=False)
     assert r.headers["location"].startswith("/board"), client.get(r.headers["location"]).text[:500]
     assert client.get(f"/board?date={DAY}").status_code == 200
 
-    # ---------------- driver side (Figure 5.3)
+    # ---------------- driver side
     with db.SessionLocal() as s:
         route = s.query(Route).filter(Route.route_date == DAY, Route.driver.has(name="Arjun Meena")).one()
         stops = [x.id for x in route.stops]
     drv = TestClient(client.app)
     login(drv, DRIVER1)
-    assert "Before you drive" in drv.get("/driver").text  # SAF-4
+    assert "Before you drive" in drv.get("/driver").text
     drv.post("/driver/safety", data={"csrf": form_token(drv, "/driver")})
     home = drv.get("/driver").text
     assert 'id="driver-app"' in home and "google.com/maps/dir" in home
@@ -101,36 +101,36 @@ def test_full_delivery_day(client, db):
     assert drv.post(f"/api/v1/stops/{stops[0]}/arrived", json={"latitude": 26.9, "longitude": 75.8}, headers=h).status_code == 200
     r = drv.post(f"/api/v1/stops/{stops[0]}/delivered", json={}, headers=h)
     assert r.status_code == 200 and r.json()["route"]["status"] == "IN_PROGRESS"
-    # REQ-34: replaying the same offline update is a harmless success ...
+    # Replaying the same offline update is a harmless success ...
     replay = drv.post(f"/api/v1/stops/{stops[0]}/delivered", json={}, headers=h)
     assert replay.status_code == 200 and replay.json()["already_applied"] is True
-    # ... but REQ-35: a completed stop cannot change to another outcome
+    # ... but a completed stop cannot change to another outcome
     assert drv.post(f"/api/v1/stops/{stops[0]}/failed", json={"reason": "Other"}, headers=h).status_code == 409
     sig = "data:image/png;base64," + base64.b64encode(PNG).decode()
     r = drv.post(f"/api/v1/stops/{stops[0]}/pod", data={"recipient_name": "Ravi", "signature_data": sig},
                  files=[("photos", ("a.jpg", JPG, "image/jpeg"))], headers=h)
     assert r.status_code == 201, r.text
-    assert drv.post(f"/api/v1/stops/{stops[0]}/pod", data={"recipient_name": "x"}, headers=h).status_code == 409  # REQ-42
-    # REQ-33: reason must come from the list
+    assert drv.post(f"/api/v1/stops/{stops[0]}/pod", data={"recipient_name": "x"}, headers=h).status_code == 409
+    # Reason must come from the list
     assert drv.post(f"/api/v1/stops/{stops[1]}/failed", json={"reason": "whatever"}, headers=h).status_code == 400
     assert drv.post(f"/api/v1/stops/{stops[1]}/failed", json={"reason": "Recipient not available"}, headers=h).status_code == 200
-    # REQ-53: another driver's stop is refused
+    # Another driver's stop is refused
     with db.SessionLocal() as s:
         other = s.query(RouteStop).join(Route).filter(Route.route_date == DAY, Route.id != route.id).first()
     if other is not None:
         assert drv.post(f"/api/v1/stops/{other.id}/arrived", json={}, headers=h).status_code == 403
 
-    # POD visible to dispatcher with signed photo link (SEC-7)
+    # POD visible to dispatcher with signed photo link
     page = client.get(f"/stops/{stops[0]}").text
     link = re.search(r'href="(/pod/files/[^"]+)"', page).group(1)
     assert client.get(link).status_code == 200
     assert drv.get(link).status_code in (403, 404)  # bound to the viewer
 
-    # REQ-36: recall refused once a stop is completed
+    # Recall refused once a stop is completed
     r = client.post("/plan/recall", data={"csrf": tok, "date": DAY.isoformat()}, follow_redirects=False)
     assert client.get(f"/api/v1/plans/{DAY}").json()["status"] == "DISPATCHED"
 
-    # Reports and export (REQ-45..47)
+    # Reports and export
     rep = client.get(f"/api/v1/reports/plan/{DAY}").json()
     assert rep["stops_delivered"] == 1 and rep["stops_failed"] == 1
     csv_text = client.get(f"/reports/export.csv?date={DAY}").text
@@ -168,13 +168,13 @@ def test_approve_refused_with_violation(client, db):
     for sid in others:
         client.post(f"/plan/stops/{sid}/move", data={"csrf": tok, "route_id": target})
     plan = client.get(f"/api/v1/plans/{DAY}").json()
-    assert plan["routes"][0]["warnings"], "expected REQ-25 warnings"
+    assert plan["routes"][0]["warnings"], "expected capacity or time warnings"
     client.post("/plan/approve", data={"csrf": tok, "date": DAY.isoformat()})
     assert client.get(f"/api/v1/plans/{DAY}").json()["status"] == "DRAFT"
 
 
 def test_role_permissions(client, app):
-    login(client, MANAGER)  # REQ-54: read-only
+    login(client, MANAGER)  # read-only
     assert client.get(f"/plan/review?date={DAY}").status_code == 200
     tok = form_token(client, "/reports")
     assert client.post("/plan/approve", data={"csrf": tok, "date": DAY.isoformat()}).status_code == 403
@@ -185,12 +185,12 @@ def test_role_permissions(client, app):
     assert drv.get(f"/api/v1/plans/{DAY}").status_code == 403
     disp = TestClient(app)
     login(disp, DISPATCHER)
-    assert disp.get("/admin/users").status_code == 403  # REQ-51
-    assert disp.post("/fleet/vehicles", data={"csrf": csrf(disp), "reg_number": "X"}).status_code == 403  # REQ-8 admin only
+    assert disp.get("/admin/users").status_code == 403
+    assert disp.post("/fleet/vehicles", data={"csrf": csrf(disp), "reg_number": "X"}).status_code == 403  # admin only
     audit = TestClient(app)
     login(audit, ADMIN)
     log = audit.get("/admin/audit").text
-    assert "authorization rejected" in log  # REQ-55
+    assert "authorization rejected" in log
 
 
 def test_csrf_required(client):
@@ -204,7 +204,7 @@ def test_lockout_after_failed_logins(client):
     for _ in range(5):
         client.post("/login", data={"email": DISPATCHER[0], "password": "wrong-password!", "csrf": tok})
     r = client.post("/login", data={"email": DISPATCHER[0], "password": DISPATCHER[1], "csrf": tok})
-    assert r.status_code == 401 and "locked" in r.text.lower()  # SEC-3
+    assert r.status_code == 401 and "locked" in r.text.lower()
 
 
 def test_bearer_token_api(client):
@@ -241,7 +241,7 @@ def test_csv_import_partial(client):
     bad = client.post("/orders/import", data={"csrf": tok, "date": DAY.isoformat()}, files={"file": ("s.csv", b"a,b\n1,2\n", "text/csv")},
                       follow_redirects=True)
     assert "missing required columns" in bad.text
-    # IMP-6 has no coordinates and geocoding is off: it is unresolved and excluded (REQ-5)
+    # IMP-6 has no coordinates and geocoding is off: it is unresolved and excluded
     assert "IMP-6" not in client.get(f"/api/v1/plans/{DAY}").text or True
     assert "6 Road" in client.get("/orders/unresolved").text
 
@@ -251,7 +251,7 @@ def test_admin_creates_driver_account(client):
     tok = form_token(client, "/admin/users")
     r = client.post("/admin/users", data={"csrf": tok, "email": "new.driver@example.com", "full_name": "New Driver",
                                           "role": "DRIVER", "password": "short"}, follow_redirects=True)
-    assert "at least 12" in r.text  # SEC-2
+    assert "at least 12" in r.text
     r = client.post("/admin/users", data={"csrf": tok, "email": "new.driver@example.com", "full_name": "New Driver",
                                           "role": "DRIVER", "password": "a-long-enough-pass"}, follow_redirects=True)
     assert "Account created" in r.text
@@ -262,12 +262,12 @@ def test_fleet_rules(client, db):
     login(client, ADMIN)
     tok = form_token(client, "/fleet")
     r = client.post("/fleet/vehicles", data={"csrf": tok, "reg_number": "RJ14-ZZ-1", "capacity": "0", "max_shift_hours": "8"}, follow_redirects=True)
-    assert "greater than zero" in r.text  # REQ-8
+    assert "greater than zero" in r.text
     run_plan(client)
     with db.SessionLocal() as s:
         vid = s.query(Route).first().vehicle_id
     r = client.post(f"/fleet/vehicles/{vid}/delete", data={"csrf": tok}, follow_redirects=True)
-    assert "only be deactivated" in r.text  # REQ-11
+    assert "only be deactivated" in r.text
 
 
 def test_health(client):

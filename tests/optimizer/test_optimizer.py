@@ -1,4 +1,4 @@
-"""Optimisation subsystem (DFD 2.1-2.4, Class Diagram 2)."""
+"""Optimisation subsystem: matrix, construction, improvement, feasibility."""
 
 from __future__ import annotations
 
