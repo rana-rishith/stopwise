@@ -24,6 +24,17 @@ def test_cookie_useless_after_sign_out(client, app):
     assert r.status_code == 303 and "/login" in r.headers["location"]  # SEC-4
 
 
+def test_bearer_token_useless_after_sign_out(client, app):
+    token = client.post("/api/v1/auth/token", json={"email": ADMIN[0], "password": ADMIN[1]}).json()["access_token"]
+    h = {"Authorization": f"Bearer {token}"}
+    api = TestClient(app)
+    assert api.get("/api/v1/me", headers=h).status_code == 200
+    login(client, ADMIN)
+    tok = re.search(r'name="csrf" value="([^"]+)"', client.get("/").text).group(1)
+    client.post("/logout", data={"csrf": tok})
+    assert api.get("/api/v1/me", headers=h).status_code == 401  # SEC-4
+
+
 def test_junk_bearer_does_not_skip_csrf(client):
     login(client, ADMIN)
     r = client.post("/admin/users", data={"email": "x@y.io", "full_name": "X", "role": "ADMINISTRATOR", "password": "x" * 14},

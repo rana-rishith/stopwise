@@ -98,15 +98,20 @@ def _bearer_user(request: Request, db: Session) -> User | None:
     if not data:
         return None
     user = db.get(User, data.get("uid"))
-    if user is None or user.status != RecordStatus.ACTIVE or data.get("pwf") != fingerprint(user.password_hash):
+    if (
+        user is None
+        or user.status != RecordStatus.ACTIVE
+        or data.get("pwf") != fingerprint(user.password_hash)
+        or data.get("sv", 0) != (user.session_version or 0)  # signed out (SEC-4)
+    ):
         return None
     request.state.bearer = True
     return user
 
 
 def issue_token(settings: Settings, user: User) -> str:
-    """Create a signed bearer token bound to the user's current password."""
-    return TokenSigner(settings.secret_key).dumps({"uid": user.id, "pwf": fingerprint(user.password_hash)}, TOKEN_SALT)
+    """Create a signed bearer token bound to the user's current password and session version."""
+    return TokenSigner(settings.secret_key).dumps({"uid": user.id, "pwf": fingerprint(user.password_hash), "sv": user.session_version or 0}, TOKEN_SALT)
 
 
 def _remember(request: Request, user: User) -> None:
