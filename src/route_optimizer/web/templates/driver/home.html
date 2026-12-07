@@ -1,0 +1,70 @@
+{# Driver phone screen (Figure 5.3): next stop card, arrived/delivered/failed (REQ-32/33), POD capture (REQ-37..39), offline queue (REQ-34). All logic in static/js/pages/driver.js. #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}My route{% endblock %}
+{% block bodyclass %}driver{% endblock %}
+{% block content %}
+{% if not route %}
+  <div class="stop-card"><h2>No active route</h2><p>Nothing is dispatched to you right now. Pull down to refresh later.</p></div>
+  {% if history %}<h3>Recent routes</h3><ul class="list-plain">{% for r in history %}<li><a href="/routes/{{ r.id }}">{{ r.code }}</a> · {{ r.stops|length }} stops · {{ m.status_tag(r.status) }}</li>{% endfor %}</ul>{% endif %}
+{% else %}
+<div id="driver-app" data-state='{{ payload }}'>
+  <div class="route-head" style="margin-bottom:8px">
+    <div><b>{{ route.code }}</b> · {{ route.vehicle.reg_number }}<br><small class="muted">{{ route.stops|length }} stops · back at depot about {{ route.eta_return|hhmm }}</small></div>
+    <div style="text-align:right"><span id="net" class="netstate">Online</span><br><span id="queue" class="queue"></span></div>
+  </div>
+  <div id="notes"></div>
+  <div id="refused" class="note risk" hidden>
+    <b>Not accepted by the server</b> (kept here so nothing is lost; tell the dispatcher):
+    <ul></ul>
+    <button type="button" class="small" id="refused-clear">Dismiss</button>
+  </div>
+
+  {% for s in route.stops %}
+  <section class="stop-card" data-stop="{{ s.id }}" data-open="{{ '1' if s.is_open else '0' }}" data-ref="{{ s.order.reference }}" data-name="{{ s.order.customer.name }}" hidden>
+    <div class="seq">Stop {{ s.sequence_no }} of {{ route.stops|length }} · {{ s.order.reference }}</div>
+    <h2>{{ s.order.customer.name }}</h2>
+    <div class="addr">{{ s.order.customer.address }}</div>
+    <dl class="kv">
+      <dt>Window</dt><dd><b>{{ s.order.window_start|hhmm }}–{{ s.order.window_end|hhmm }}</b></dd>
+      <dt>ETA</dt><dd>{{ s.eta|hhmm }}{% if s.is_late() %} <span class="tag risk">late</span>{% endif %}</dd>
+      <dt>Parcel</dt><dd>{{ '%g'|format(s.order.demand) }} kg · about {{ s.order.service_duration }} min</dd>
+      {% if s.order.customer.phone %}<dt>Phone</dt><dd><a href="tel:{{ s.order.customer.phone|replace(' ','') }}">{{ s.order.customer.phone }}</a></dd>{% endif %}
+      {% if s.order.notes %}<dt>Note</dt><dd>{{ s.order.notes }}</dd>{% endif %}
+    </dl>
+    <p data-arrived {{ '' if s.status.value == 'ARRIVED' else 'hidden' }} class="tag prog" style="margin-top:8px">arrived</p>
+    <div class="big-actions">
+      <a class="btn wide" href="{{ maps.navigate_to(s.order.customer.latitude, s.order.customer.longitude) }}" target="_blank" rel="noopener">Navigate in Google Maps</a>
+      <button type="button" data-act="arrived" {{ 'disabled' if s.status.value == 'ARRIVED' }}>Arrived</button>
+      <button type="button" class="primary" data-act="delivered">Delivered</button>
+      <button type="button" class="danger wide" data-act="fail-open">Could not deliver</button>
+    </div>
+    <div data-fail hidden style="margin-top:10px">
+      <p class="seq">Tap the reason to record a failed delivery <span class="req">REQ-33</span> <span class="req">SAF-2</span></p>
+      <div class="reason-list">{% for r in reasons %}<button type="button" class="danger" data-act="failed" data-reason="{{ r }}">{{ r }}</button>{% endfor %}</div>
+    </div>
+  </section>
+  {% endfor %}
+
+  <section id="all-done" class="stop-card" hidden><h2>All stops done</h2><p>Return to the depot. Thank you.</p>
+    <a class="btn" href="/driver">Refresh</a></section>
+
+  <section id="pod" class="stop-card" hidden>
+    <div class="seq">Proof of delivery <span class="req">REQ-37</span></div>
+    <h2 id="pod-title"></h2>
+    <div class="field"><label for="pod-name">Recipient name</label><input id="pod-name" maxlength="100" autocomplete="off"></div>
+    <div class="field"><label>Signature</label><canvas id="sigpad" class="sigpad"></canvas>
+      <button type="button" class="link" id="sig-clear">Clear signature</button></div>
+    <div class="field"><label for="pod-photos">Photos <small>up to 3; reduced to 1 MB each on this phone</small></label>
+      <input id="pod-photos" type="file" accept="image/jpeg,image/png" capture="environment" multiple></div>
+    <div class="big-actions">
+      <button type="button" class="primary" id="pod-save">Save</button>
+      <button type="button" id="pod-skip">Skip</button>
+    </div>
+  </section>
+
+  {% if later %}<p class="muted"><span id="later-count">{{ later|length }}</span> more stop(s) after this one. <a href="/routes/{{ route.id }}">See all</a></p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if route %}<script src="/static/js/pages/driver.js?v={{ asset_v }}"></script>{% endif %}{% endblock %}

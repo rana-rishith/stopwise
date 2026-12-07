@@ -1,0 +1,126 @@
+{# Plan review (REQ-22..27): map + route tables in sync, manual moves, locks, warnings, approve/dispatch/recall. ETA = estimated time of arrival. #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Review plan{% endblock %}
+{% block head %}{{ m.leaflet_head() }}{% endblock %}
+{% block content %}
+{% set editable = status == 'DRAFT' and can('plan.edit') %}
+<div class="page-head">
+  <div><h1>Plan for {{ day.strftime('%A %d %B %Y') }}</h1>
+    <p class="sub">Status {{ m.status_tag(status) }}
+      {% if routes %}· engine {{ 'OR-Tools' if routes[0].engine == 'ortools' else 'project heuristics' }} · solved in {{ '%.1f'|format(routes[0].solver_runtime_s) }} s{% endif %}
+      {% if routes and routes|selectattr('travel_estimated')|list %}· <span class="tag warn">estimated travel times</span>{% endif %}</p></div>
+  <div class="actions">
+    {{ m.day_picker(day, '/plan/review') }}
+    {% if can('plan.edit') %}
+      {% if status in ['NONE','DRAFT'] %}<a class="btn" href="/plan?date={{ day }}">{{ 'Re-optimise' if status == 'DRAFT' else 'Build plan' }}</a>{% endif %}
+      {% if status == 'DRAFT' %}
+        <form method="post" action="/plan/approve" class="inline">{{ m.csrf_field() }}<input type="hidden" name="date" value="{{ day }}"><button class="primary">Approve plan</button></form>
+        <form method="post" action="/plan/discard" class="inline" data-confirm="Discard this draft? Its orders become pending again.">{{ m.csrf_field() }}<input type="hidden" name="date" value="{{ day }}"><button class="danger">Discard</button></form>
+      {% elif status == 'APPROVED' %}
+        <form method="post" action="/plan/dispatch" class="inline" data-confirm="Dispatch the plan to the drivers?">{{ m.csrf_field() }}<input type="hidden" name="date" value="{{ day }}"><button class="primary">Dispatch to drivers</button></form>
+      {% elif status == 'DISPATCHED' %}
+        <form method="post" action="/plan/recall" class="inline" data-confirm="Recall the plan to draft? Only possible before any stop is completed.">{{ m.csrf_field() }}<input type="hidden" name="date" value="{{ day }}"><button class="danger">Recall</button></form>
+        <a class="btn" href="/board?date={{ day }}">Dispatch board</a>
+      {% endif %}
+    {% endif %}
+    {% if routes and can('reports.view') %}<a class="btn" href="/reports/export.csv?date={{ day }}">Export CSV</a>{% endif %}
+  </div>
+</div>
+
+{% if request.query_params.get('done') %}<div class="flash ok">Optimisation finished. Review the routes, adjust if needed, then approve.</div>{% endif %}
+
+{% if not routes %}
+  <div class="panel"><p>No plan for this date yet.</p>
+  {% if can('plan.edit') %}<a class="btn primary" href="/plan?date={{ day }}">Build the plan</a>{% endif %}</div>
+{% else %}
+<div class="figures">
+  <div class="figure"><div class="label">Routes</div><div class="value">{{ routes|length }}</div></div>
+  <div class="figure"><div class="label">Stops served</div><div class="value">{{ totals.stops }}</div></div>
+  <div class="figure"><div class="label">Unassigned</div><div class="value">{{ unassigned|length }}</div></div>
+  <div class="figure"><div class="label">Total distance</div><div class="value">{{ '%.1f'|format(totals.distance) }}<small> km</small></div></div>
+  <div class="figure"><div class="label">Total duration</div><div class="value">{{ totals.duration|minutes }}</div></div>
+  <div class="figure"><div class="label">Load carried</div><div class="value">{{ '%.0f'|format(totals.load) }}<small> kg</small></div></div>
+</div>
+{% set nviol = warnings.values()|map('length')|sum %}
+{% if nviol %}<div class="note risk"><b>{{ nviol }} constraint violation(s).</b> The plan cannot be approved until they are fixed (REQ-27). They are listed under each route.</div>{% endif %}
+
+<div id="planmap" class="map review-map" data-plan='{{ map_json }}'></div>
+{{ m.map_legend() }}
+<p class="caption">Figure: routes for {{ day }}. Numbered markers are the stop sequence; D is the depot. Click a table row to centre the map on that stop.</p>
+
+<div class="review-routes">
+  {% for r in routes %}{% set colour = colours[(loop.index0) % colours|length] %}
+    <section class="panel" id="route-{{ r.id }}" style="border-top:3px solid {{ colour }}">
+      <div class="route-head">
+        <h3><span class="route-key" style="border-color:{{ colour }}"></span>R{{ loop.index }} · {{ r.vehicle.reg_number }}</h3>
+        <span>{{ m.status_tag(r.status) }} <a href="/routes/{{ r.id }}">details</a> · <a href="/routes/{{ r.id }}/sheet">route sheet</a></span>
+      </div>
+      <p class="muted" style="margin:4px 0 8px">
+        {{ r.stops|length }} stops · {{ r.total_distance|km }} · {{ r.total_duration|minutes }} ({{ r.depart_time|hhmm }}–{{ r.return_time|hhmm }})
+        · load {{ '%.0f'|format(r.total_load) }} / {{ '%.0f'|format(r.vehicle.capacity) }} kg · shift {{ r.vehicle.max_shift_duration|minutes }}</p>
+
+      <form method="post" action="/plan/routes/{{ r.id }}/driver" class="inline" style="margin-bottom:8px">
+        {{ m.csrf_field() }}<label for="drv{{ r.id }}" style="margin:0">Driver</label>
+        <select id="drv{{ r.id }}" name="driver_id" {{ 'disabled' if r.status.value not in ['DRAFT','APPROVED'] or not can('drivers.assign') }}>
+          <option value="">— none —</option>
+          {% for d in drivers %}<option value="{{ d.id }}" {{ 'selected' if r.driver_id == d.id }}>{{ d.name }}</option>{% endfor %}
+          {% if r.driver and r.driver not in drivers %}<option value="{{ r.driver.id }}" selected>{{ r.driver.name }}</option>{% endif %}
+        </select>
+        {% if r.status.value in ['DRAFT','APPROVED'] and can('drivers.assign') %}<button class="small">Save</button>{% endif %}
+        {% if r.status.value in ['DRAFT','APPROVED'] and not r.driver_id %}<span class="tag warn">needs a driver</span>{% endif %}
+      </form>
+
+      {% for w in warnings[r.id] %}<div class="note risk" style="margin:4px 0">{{ w }}</div>{% endfor %}
+
+      <div class="table-wrap"><table class="compact">
+        <thead><tr><th class="num">#</th><th>Order</th><th>Window</th><th>ETA</th><th class="num">Wait</th><th class="num">Service</th><th class="num">Load after</th>{% if editable %}<th>Adjust</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for s in r.stops %}
+          {% set late = s.est_service_start > s.order.window_end %}
+          <tr class="{{ 'risk' if late }}" data-focus-lat="{{ s.order.customer.latitude }}" data-focus-lng="{{ s.order.customer.longitude }}">
+            <td class="num">{{ s.sequence_no }}</td>
+            <td class="ref"><b>{{ s.order.reference }}</b>{% if s.lock.value != 'NONE' %} <span class="tag info" title="Locked to {{ s.lock.value|lower }}">lock: {{ s.lock.value|lower }}</span>{% endif %}<br><small>{{ s.order.customer.name }}</small></td>
+            <td class="nowrap">{{ s.order.window_start|hhmm }}–{{ s.order.window_end|hhmm }}</td>
+            <td class="nowrap">{{ s.est_arrival_time|hhmm }}{% if late %} <span class="tag risk">late</span>{% endif %}</td>
+            <td class="num">{{ s.wait_minutes }}</td>
+            <td class="num">{{ s.order.service_duration }}</td>
+            <td class="num">{{ '%.0f'|format(s.load_after) }}</td>
+            {% if editable %}
+            <td class="nowrap">
+              <form method="post" action="/plan/stops/{{ s.id }}/shift" class="inline">{{ m.csrf_field() }}<input type="hidden" name="delta" value="-1"><button class="small" title="Move earlier" {{ 'disabled' if loop.first }}>&uarr;</button></form>
+              <form method="post" action="/plan/stops/{{ s.id }}/shift" class="inline">{{ m.csrf_field() }}<input type="hidden" name="delta" value="1"><button class="small" title="Move later" {{ 'disabled' if loop.last }}>&darr;</button></form>
+              <form method="post" action="/plan/stops/{{ s.id }}/move" class="inline">{{ m.csrf_field() }}
+                <select name="route_id" aria-label="Move to route">{% for r2 in routes %}<option value="{{ r2.id }}" {{ 'selected' if r2.id == r.id }}>R{{ loop.index }}</option>{% endfor %}</select>
+                <input type="number" name="position" min="1" placeholder="pos" style="width:4.2em" aria-label="Position">
+                <button class="small">Move</button></form>
+              <form method="post" action="/plan/stops/{{ s.id }}/lock" class="inline">{{ m.csrf_field() }}
+                <select name="lock" aria-label="Lock" onchange="this.form.submit()">{% for l in locks %}<option value="{{ l.value }}" {{ 'selected' if s.lock == l }}>{{ 'no lock' if l.value == 'NONE' else 'lock ' ~ l.value|lower }}</option>{% endfor %}</select></form>
+              <form method="post" action="/plan/stops/{{ s.id }}/unassign" class="inline">{{ m.csrf_field() }}<button class="small" title="Remove from the plan">&times;</button></form>
+            </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% if editable %}<form method="post" action="/plan/routes/{{ r.id }}/replan" style="margin-top:8px">{{ m.csrf_field() }}<button class="small">Re-sequence this route</button></form>{% endif %}
+    </section>
+  {% endfor %}
+
+  <section class="panel" id="unassigned">
+    <h3>Unassigned orders</h3>
+    {% if unassigned %}
+    <table class="compact"><thead><tr><th>Order</th><th>Window</th><th class="num">kg</th><th>Reason</th>{% if editable %}<th>Add</th>{% endif %}</tr></thead>
+      <tbody>{% for o in unassigned %}
+        <tr><td><b>{{ o.reference }}</b><br><small>{{ o.customer.name }}</small></td><td class="nowrap">{{ o.window_start|hhmm }}–{{ o.window_end|hhmm }}</td><td class="num">{{ '%g'|format(o.demand) }}</td>
+          <td>{{ o.unassigned_reason or ('No location yet' if not o.customer.is_resolved else 'Not yet optimised') }}</td>
+          {% if editable %}<td>{% if o.customer.is_resolved %}<form method="post" action="/plan/orders/{{ o.id }}/assign" class="inline">{{ m.csrf_field() }}
+            <select name="route_id" aria-label="Route">{% for r2 in routes %}<option value="{{ r2.id }}">R{{ loop.index }}</option>{% endfor %}</select><button class="small">Add</button></form>{% endif %}</td>{% endif %}
+        </tr>{% endfor %}</tbody></table>
+      <p class="caption">Each reason names the constraint that could not be met (REQ-19). Adding one by hand may create a warning.</p>
+    {% else %}<p class="muted">Every order is on a route.</p>{% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if routes %}{{ m.leaflet_js() }}{% endif %}{% endblock %}

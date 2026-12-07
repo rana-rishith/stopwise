@@ -1,0 +1,31 @@
+{# Dispatch board, auto-refresh 10 s (REQ-43, REQ-44 at-risk stops, PER-5). #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Dispatch board{% endblock %}
+{% block content %}
+<div class="page-head" data-refresh="10">
+  <div><h1>Dispatch board</h1><p class="sub">{{ day.strftime('%A %d %B %Y') }} · refreshes every 10 s <span class="req">REQ-43</span> <span class="req">REQ-44</span></p></div>
+  <div class="actions">{{ m.day_picker(day, '/board') }}</div>
+</div>
+{% if not rows %}
+  <div class="panel"><p>No approved or dispatched plan for this date. <a href="/plan/review?date={{ day }}">Open the plan</a>.</p></div>
+{% else %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Route</th><th>Driver</th><th>Status</th><th class="num">Delivered</th><th class="num">Failed</th><th class="num">Remaining</th><th>Next stop</th><th>Back at depot</th><th>At risk</th></tr></thead>
+  <tbody>
+  {% for p in rows %}
+    <tr class="{{ 'risk' if p.at_risk }}">
+      <td class="nowrap"><a href="/routes/{{ p.route.id }}">{{ p.route.code }}</a><br><small>{{ p.route.vehicle.reg_number }}</small></td>
+      <td>{{ p.route.driver.name if p.route.driver else '—' }}</td>
+      <td>{{ m.status_tag(p.route.status) }}</td>
+      <td class="num">{{ p.delivered }}</td><td class="num">{{ p.failed }}</td><td class="num">{{ p.remaining }}</td>
+      <td class="nowrap">{% if p.next_stop %}{{ p.next_stop.order.reference }} · ETA {{ p.next_stop.eta|hhmm }}{% else %}—{% endif %}</td>
+      <td>{{ p.route.eta_return|hhmm if p.remaining else 'returned' }}</td>
+      <td>{% for s in p.at_risk %}<span class="tag risk" title="Window ends {{ s.order.window_end|hhmm }}">{{ s.order.reference }} +{{ s.get_delay(now_s) }} min</span> {% else %}—{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <caption>A stop is at risk when its expected arrival (the later of its ETA and now) is after its latest delivery time.</caption>
+</table></div>
+{% endif %}
+{% endblock %}

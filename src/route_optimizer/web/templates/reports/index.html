@@ -1,0 +1,44 @@
+{# Planned vs actual (REQ-45), period summary + failures (REQ-46), CSV export (REQ-47). #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports</h1><p class="sub">Planned against actual, and performance over a period <span class="req">REQ-45</span> <span class="req">REQ-46</span> <span class="req">REQ-47</span></p></div></div>
+
+<section class="panel">
+  <div class="route-head"><h2 style="margin:0">Plan against actual</h2>
+    <span class="actions">{{ m.day_picker(day, '/reports', 'Plan date') }}<a class="btn small" href="/reports/export.csv?date={{ day }}">Export CSV</a></span></div>
+  {% if pva.routes %}
+  <table class="compact" style="margin-top:10px; max-width:720px">
+    <thead><tr><th></th><th class="num">Planned</th><th class="num">Actual</th><th class="num">Difference</th></tr></thead>
+    <tbody>
+      <tr><th>Distance (km)</th><td class="num">{{ '%.1f'|format(pva.planned_distance_km) }}</td><td class="num">{{ '%.1f'|format(pva.actual_distance_km) }}</td><td class="num">{{ '%+.1f'|format(pva.actual_distance_km - pva.planned_distance_km) }}</td></tr>
+      <tr><th>Duration</th><td class="num">{{ pva.planned_duration_min|minutes }}</td><td class="num">{{ pva.actual_duration_min|minutes }}</td><td class="num">{{ '%+d'|format(pva.actual_duration_min - pva.planned_duration_min) }} min</td></tr>
+      <tr><th>Stops completed</th><td class="num">{{ pva.stops_planned }}</td><td class="num">{{ pva.stops_delivered }} delivered, {{ pva.stops_failed }} failed</td><td class="num">{{ pva.stops_planned - pva.stops_delivered - pva.stops_failed }} open</td></tr>
+    </tbody>
+    <caption>Actual distance follows the order in which stops were completed, using the plan's travel matrix (no GPS track is recorded). Actual duration runs from dispatch to the last completed stop.</caption>
+  </table>
+  {% else %}<p class="muted">No dispatched plan on this date.</p>{% endif %}
+</section>
+
+<section class="panel" style="margin-top:16px">
+  <h2 style="margin-top:0">Period summary</h2>
+  <form method="get" class="inline" style="margin-bottom:12px">
+    <input type="hidden" name="date" value="{{ day }}">
+    <label style="margin:0" for="rstart">From</label><input id="rstart" type="date" name="start" value="{{ start }}">
+    <label style="margin:0" for="rend">to</label><input id="rend" type="date" name="end" value="{{ end }}"><button class="small">Show</button></form>
+  <div class="figures">
+    <div class="figure"><div class="label">Plans</div><div class="value">{{ rng.plans }}</div></div>
+    <div class="figure"><div class="label">Routes</div><div class="value">{{ rng.routes }}</div></div>
+    <div class="figure"><div class="label">Stops</div><div class="value">{{ rng.stops }}</div></div>
+    <div class="figure"><div class="label">Delivered</div><div class="value">{{ rng.delivered }}</div></div>
+    <div class="figure"><div class="label">Failed</div><div class="value">{{ rng.failed }}</div></div>
+    <div class="figure"><div class="label">Success rate</div><div class="value">{{ rng.success_rate }}<small> %</small></div></div>
+  </div>
+  <h3>Failed stops</h3>
+  {% if rng.failures %}
+  <table class="compact"><thead><tr><th>Date</th><th>Route</th><th>Order</th><th>Recipient</th><th>Reason</th></tr></thead>
+    <tbody>{% for s in rng.failures %}<tr><td>{{ s.route.route_date }}</td><td>{{ s.route.code }}</td><td><a href="/stops/{{ s.id }}">{{ s.order.reference }}</a></td><td>{{ s.order.customer.name }}</td><td>{{ s.failure_reason }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">None in this period.</p>{% endif %}
+</section>
+{% endblock %}

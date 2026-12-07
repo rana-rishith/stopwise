@@ -1,0 +1,16 @@
+{# No-JavaScript fallback form for proof of delivery. #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Proof of delivery{% endblock %}
+{% block bodyclass %}driver{% endblock %}
+{% block content %}
+{# Fallback form for phones without JavaScript; the main flow is on /driver. #}
+<form method="post" action="/stops/{{ stop.id }}/pod" enctype="multipart/form-data" class="stop-card">
+  {{ m.csrf_field() }}
+  <div class="seq">Proof of delivery · {{ stop.order.reference }}</div>
+  <h2>{{ stop.order.customer.name }}</h2>
+  <div class="field"><label for="n">Recipient name</label><input id="n" name="recipient_name" maxlength="100"></div>
+  <div class="field"><label for="p">Photos (JPEG or PNG, 1 MB each, up to 3)</label><input id="p" type="file" name="photos" accept="image/jpeg,image/png" multiple></div>
+  <div class="big-actions"><button class="primary">Save</button><a class="btn" href="/driver">Skip</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,77 @@
+{# Plan builder (Figure 5.1): orders, vehicle/driver pairing (REQ-9/10), capacity check, engine + time budget (REQ-18). #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Build plan{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Build the plan</h1><p class="sub">{{ day.strftime('%A %d %B %Y') }} · plan status {{ m.status_tag(status) }}</p></div>
+  <div class="actions">{{ m.day_picker(day, '/plan') }}</div>
+</div>
+
+{% if jobs %}<div class="note warn">An optimisation for this date is running. <a href="/plan/jobs/{{ jobs[0].id }}">Watch its progress</a>.</div>{% endif %}
+{% if status not in ['NONE', 'DRAFT'] %}
+  <div class="note">This plan is {{ status|lower }}. Only a draft can be re-optimised (BR-1). <a href="/plan/review?date={{ day }}">Open the plan</a>.</div>
+{% endif %}
+
+<form method="post" action="/plan/optimise">
+{{ m.csrf_field() }}<input type="hidden" name="date" value="{{ day }}">
+<div class="grid side">
+  <section class="panel">
+    <h2>1. Orders for the day</h2>
+    {% set resolved = orders|selectattr('customer.is_resolved')|list %}
+    <p>{{ resolved|length }} order(s) will be planned{% if capacity.unresolved %}; <a href="/orders/unresolved">{{ capacity.unresolved }} without a location</a> are left out (REQ-5){% endif %}.
+      {% if status == 'DRAFT' %}Orders already on the draft are included again; locked stops keep their vehicle and position (REQ-26).{% endif %}</p>
+    <div class="table-wrap" style="max-height:420px; overflow:auto">
+    <table class="compact">
+      <thead><tr><th>Ref</th><th>Recipient</th><th class="num">kg</th><th>Window</th><th>State</th></tr></thead>
+      <tbody>
+      {% for o in orders %}
+        <tr class="{{ 'risk' if not o.customer.is_resolved }}"><td class="nowrap">{{ o.reference }}</td><td>{{ o.customer.name }}</td><td class="num">{{ '%g'|format(o.demand) }}</td>
+          <td class="nowrap">{{ o.window_start|hhmm }}–{{ o.window_end|hhmm }}</td>
+          <td>{% if not o.customer.is_resolved %}<span class="tag risk">no location</span>{% elif o.route_stop and o.route_stop.lock.value != 'NONE' %}<span class="tag info">locked</span>{% else %}{{ m.status_tag(o.status) }}{% endif %}</td></tr>
+      {% else %}<tr><td colspan="5" class="muted">No pending orders. <a href="/orders/import?date={{ day }}">Import some</a>.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Vehicles and drivers</h2>
+    <p class="muted">Tick the vehicles available today and pair each with a driver (REQ-9, REQ-10). Pairings can also be changed after optimising.</p>
+    <table class="compact">
+      <thead><tr><th>Use</th><th>Vehicle</th><th class="num">Capacity</th><th class="num">Shift</th><th>Driver</th></tr></thead>
+      <tbody>
+      {% for v in vehicles %}{% set vi = loop.index %}
+        <tr><td><input type="checkbox" name="vehicle_id" value="{{ v.id }}" checked aria-label="Use {{ v.reg_number }}"></td>
+          <td>{{ v.reg_number }}<br><small>{{ v.vehicle_type }}</small></td>
+          <td class="num">{{ '%g'|format(v.capacity) }} kg</td><td class="num">{{ v.max_shift_duration|minutes }}</td>
+          <td><select name="driver_{{ v.id }}" aria-label="Driver for {{ v.reg_number }}"><option value="">— later —</option>
+            {% for d in drivers %}<option value="{{ d.id }}" {{ 'selected' if current.get(v.id) == d.id or (not current and loop.index == vi) }}>{{ d.name }}</option>{% endfor %}
+          </select></td></tr>
+      {% else %}<tr><td colspan="5" class="muted">No available vehicles. <a href="/fleet">Check the fleet</a>.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    <h2>3. Capacity check</h2>
+    <p>Total demand <b>{{ '%.0f'|format(capacity.total_demand) }} kg</b> against fleet capacity <b>{{ '%.0f'|format(capacity.total_capacity) }} kg</b>
+      {% if capacity.sufficient %}<span class="tag ok">sufficient</span>{% else %}<span class="tag risk">short</span>{% endif %}</p>
+    {% if not capacity.sufficient %}<div class="note warn">Some orders will be returned as unassigned. Add vehicles or move orders to another day.</div>{% endif %}
+
+    <h2>4. Optimise</h2>
+    <div class="row">
+      <div class="field"><label for="engine">Engine</label>
+        <select id="engine" name="engine">
+          <option value="ortools">Google OR-Tools: savings + guided local search</option>
+          <option value="native">Project heuristics: savings + 2-opt / relocate / exchange</option>
+        </select></div>
+      <div class="field"><label for="time_limit">Time budget (s)</label>
+        <input id="time_limit" type="number" name="time_limit" min="{{ settings.min_time_limit_s }}" max="{{ settings.max_time_limit_s }}" value="{{ settings.default_time_limit_s }}">
+        <small>{{ settings.min_time_limit_s }}–{{ settings.max_time_limit_s }} s; the best plan found is returned when it runs out <span class="req">REQ-18</span></small></div>
+    </div>
+    {% if can('plan.edit') and status in ['NONE','DRAFT'] %}
+      <button class="primary" type="submit" {{ 'disabled' if not orders or not vehicles }}>Optimise routes</button>
+      {% if status == 'DRAFT' %}<span class="muted">The current draft is replaced when the run finishes.</span>{% endif %}
+    {% endif %}
+  </section>
+</div>
+</form>
+{% endblock %}
