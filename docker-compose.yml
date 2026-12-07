@@ -1,0 +1,87 @@
+# Route Optimizer with PostgreSQL.  Full guide: docs/SETUP.md, section "Docker".
+#
+#   docker compose up --build -d          start (http://localhost:8000)
+#   docker compose logs -f app            follow the app log
+#   docker compose down                   stop (data is kept in volumes)
+#   docker compose down -v                stop and DELETE all data
+#   docker compose --profile tunnel up -d     + free public https:// link (phones)
+#   docker compose --profile https up -d      + Caddy HTTPS for your own domain
+#
+# Secrets and API keys come from .env (never committed, never baked into the
+# image). ${NAME:-default} means "value from .env, else the default".
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: route
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-route}
+      POSTGRES_DB: route_optimizer
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U route -d route_optimizer"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: route-optimizer:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    # Everything in .env (API keys, providers, time zone ...) is passed in.
+    env_file:
+      - path: .env
+        required: false
+    # These win over .env: they describe the container itself.
+    environment:
+      RO_DATABASE_URL: postgresql+psycopg://route:${POSTGRES_PASSWORD:-route}@db:5432/route_optimizer
+      RO_DATA_DIR: /data
+      RO_SEED: ${RO_SEED:-}                   # empty = no demo data; RO_SEED=1 for demo data with public passwords (local use only)
+      FORWARDED_ALLOW_IPS: "*"                # trust X-Forwarded-Proto from the tunnel / Caddy
+    ports:
+      - "${RO_PORT:-8000}:8000"
+    volumes:
+      - appdata:/data                         # secret key, POD photos, matrix cache, audit log
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+  # Optional: a free temporary https://<random>.trycloudflare.com link to the
+  # app, so a real phone gets GPS and offline mode. The link is printed in
+  # `docker compose logs tunnel`. No account needed.
+  tunnel:
+    image: cloudflare/cloudflared:2024.12.2
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://app:8000
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # Optional: HTTPS on your own domain (point the domain's DNS A record at
+  # this machine, open ports 80 and 443, set RO_DOMAIN and RO_SECURE_COOKIES=1 in .env).
+  caddy:
+    image: caddy:2.8-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${RO_DOMAIN:-localhost} --to app:8000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddydata:/data
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  appdata:
+  caddydata:
