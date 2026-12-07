@@ -1,0 +1,21 @@
+reference,recipient_name,address,demand,service_duration,earliest,latest,latitude,longitude,delivery_date,priority,notes,phone
+TEST-001,Sodala Paint Store,"Plot 220, Sodala, Jaipur",50,10,13:00,17:00,26.899422,75.774261,,0,,555034501
+TEST-002,Vaishali Nagar Paint Store,"Plot 122, Vaishali Nagar, Jaipur",40,15,10:00,14:00,26.915016,75.738329,,0,,555034502
+TEST-003,Malviya Nagar Supermarket,"Plot 138, Malviya Nagar, Jaipur",50,15,10:00,14:00,26.856513,75.825445,,1,,555034503
+TEST-004,Mansarovar Gift Shop,"Plot 167, Mansarovar, Jaipur",15,15,13:00,17:00,26.863680,75.760341,,0,,555034504
+TEST-005,C-Scheme Dairy,"Plot 226, C-Scheme, Jaipur",15,15,09:00,12:00,26.905361,75.799567,,1,,555034505
+TEST-006,Raja Park Dairy,"Plot 133, Raja Park, Jaipur",15,15,09:00,18:00,26.894530,75.821055,,0,,555034506
+TEST-007,Jagatpura Mobile Shop,"Plot 105, Jagatpura, Jaipur",30,5,13:00,17:00,26.829494,75.857783,,0,,555034507
+TEST-008,Civil Lines Mobile Shop,"Plot 8, Civil Lines, Jaipur",10,15,09:00,18:00,26.908195,75.783805,,0,,555034508
+TEST-009,Durgapura Supermarket,"Plot 246, Durgapura, Jaipur",10,15,13:00,17:00,26.844007,75.793517,,0,,555034509
+TEST-010,Shyam Nagar Clinic,"Plot 182, Shyam Nagar, Jaipur",25,10,13:00,17:00,26.886876,75.767553,,0,,555034510
+TEST-011,Jhotwara Supermarket,"Plot 80, Jhotwara, Jaipur",20,5,12:00,15:00,26.960569,75.758096,,0,,555034511
+TEST-012,Vidhyadhar Nagar Dairy,"Plot 181, Vidhyadhar Nagar, Jaipur",10,5,10:00,14:00,26.954719,75.783564,,0,,555034512
+TEST-013,Shastri Nagar Paint Store,"Plot 49, Shastri Nagar, Jaipur",25,15,08:00,11:00,26.936288,75.802783,,0,,555034513
+TEST-014,Gopalpura Clinic,"Plot 30, Gopalpura, Jaipur",25,10,13:00,17:00,26.875881,75.774006,,2,,555034514
+TEST-015,Tilak Nagar Medical Store,"Plot 54, Tilak Nagar, Jaipur",15,10,12:00,15:00,26.898950,75.821224,,2,,555034515
+TEST-016,Nirman Nagar Medical Store,"Plot 38, Nirman Nagar, Jaipur",15,10,09:00,12:00,26.892099,75.761272,,0,,555034516
+TEST-017,Bani Park Mobile Shop,"Plot 99, Bani Park, Jaipur",10,5,15:00,19:00,26.925081,75.790993,,0,,555034517
+TEST-018,Adarsh Nagar Gift Shop,"Plot 95, Adarsh Nagar, Jaipur",20,15,09:00,12:00,26.899438,75.835510,,1,,555034518
+TEST-019,Johari Bazaar Gift Shop,"Plot 35, Johari Bazaar, Jaipur",50,10,15:00,19:00,26.916194,75.820850,,0,,555034519
+TEST-020,MI Road Gift Shop,"Plot 64, MI Road, Jaipur",40,5,15:00,19:00,26.910902,75.811548,,2,,555034520

@@ -1,0 +1,25 @@
+reference,recipient_name,address,demand,service_duration,earliest,latest,latitude,longitude,delivery_date,priority,notes,phone
+DEMO2-001,Bapu Nagar Electronics,"Plot 190, Bapu Nagar, Jaipur",40,15,09:00,18:00,26.895540,75.810919,,2,,555023401
+DEMO2-002,Jawahar Nagar Cafe,"Plot 199, Jawahar Nagar, Jaipur",25,15,09:00,12:00,26.889415,75.832255,,0,,555023402
+DEMO2-003,Lal Kothi Bakery,"Plot 98, Lal Kothi, Jaipur",15,15,14:00,18:00,26.882995,75.806849,,1,,555023403
+DEMO2-004,Sitapura Kirana,"Plot 235, Sitapura, Jaipur",50,5,12:00,15:00,26.782095,75.841575,,2,,555023404
+DEMO2-005,Muralipura Cafe,"Plot 33, Muralipura, Jaipur",20,5,09:00,18:00,26.968779,75.761043,,0,,555023405
+DEMO2-006,Ashok Nagar Kirana,"Plot 75, Ashok Nagar, Jaipur",40,5,10:00,13:00,26.905314,75.806423,,0,,555023406
+DEMO2-007,Triveni Nagar Bakery,"Plot 248, Triveni Nagar, Jaipur",50,10,10:00,13:00,26.861173,75.784319,,0,,555023407
+DEMO2-008,Khatipura Pharmacy,"Plot 85, Khatipura, Jaipur",30,15,12:00,15:00,26.930689,75.755768,,0,,555023408
+DEMO2-009,Barkat Nagar Electronics,"Plot 91, Barkat Nagar, Jaipur",30,10,09:00,12:00,26.881571,75.807478,,1,,555023409
+DEMO2-010,Tonk Phatak Kirana,"Plot 15, Tonk Phatak, Jaipur",30,5,08:00,11:00,26.883594,75.798861,,1,,555023410
+DEMO2-011,Bais Godam Hardware,"Plot 202, Bais Godam, Jaipur",50,10,09:00,12:00,26.904011,75.792730,,1,,555023411
+DEMO2-012,Chandpole Kirana,"Plot 160, Chandpole, Jaipur",25,5,09:00,12:00,26.927046,75.813437,,1,,555023412
+DEMO2-013,Kalwar Road Hardware,"Plot 91, Kalwar Road, Jaipur",30,10,12:00,15:00,26.956864,75.736987,,0,,555023413
+DEMO2-014,Mahesh Nagar Electronics,"Plot 10, Mahesh Nagar, Jaipur",50,5,15:00,19:00,26.872668,75.790103,,0,,555023414
+DEMO2-015,Sindhi Camp Stationers,"Plot 71, Sindhi Camp, Jaipur",15,10,10:00,13:00,26.924488,75.798449,,0,,555023415
+DEMO2-016,Gandhi Nagar Kirana,"Plot 185, Gandhi Nagar, Jaipur",30,10,08:00,11:00,26.877292,75.811388,,2,,555023416
+DEMO2-017,Model Town Clinic,"Plot 9, Model Town, Jaipur",25,15,09:00,18:00,26.845752,75.807610,,1,,555023417
+DEMO2-018,Ramnagar Clinic,"Plot 38, Ramnagar, Jaipur",10,15,08:00,11:00,26.891262,75.779949,,0,,555023418
+DEMO2-019,Sirsi Road Boutique,"Plot 244, Sirsi Road, Jaipur",20,15,10:00,13:00,26.933172,75.729311,,0,,555023419
+DEMO2-020,Agra Road Stationers,"Plot 39, Agra Road, Jaipur",10,10,14:00,18:00,26.908359,75.864625,,2,,555023420
+DEMO2-021,Galta Gate Kirana,"Plot 250, Galta Gate, Jaipur",60,10,15:00,19:00,26.921511,75.843542,,0,,555023421
+DEMO2-022,Amer Road Cafe,"Plot 104, Amer Road, Jaipur",20,5,12:00,15:00,26.944016,75.838907,,0,,555023422
+DEMO2-023,Sanjay Nagar Cafe,"Plot 223, Sanjay Nagar, Jaipur",40,5,08:00,11:00,26.941713,75.788178,,2,,555023423
+DEMO2-024,Hasanpura Hardware,"Plot 93, Hasanpura, Jaipur",15,10,15:00,19:00,26.916557,75.776312,,0,,555023424
