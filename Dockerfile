@@ -29,5 +29,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"
 
-# 1) create/upgrade the schema (+ demo data when RO_SEED is non-empty), 2) serve.
-CMD ["sh", "-c", "route-optimizer init-db ${RO_SEED:+--seed} && route-optimizer serve --host 0.0.0.0 --port 8000"]
+# 1) create/upgrade the schema (+ demo data only when RO_SEED=1), 2) serve.
+CMD ["sh", "-c", "route-optimizer init-db $([ \"$RO_SEED\" = 1 ] && echo --seed) && route-optimizer serve --host 0.0.0.0 --port 8000"]
