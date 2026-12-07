@@ -145,6 +145,8 @@ GPS and the offline page cache only work over `https://` or on `localhost` (a br
 
 With Docker, `docker compose --profile tunnel up -d` does the first option for you (section 6).
 
+**Warning:** a tunnel makes the app public. If you loaded the demo data, anyone with the link can sign in with the demo passwords from the README. Use USB port forwarding, or change every demo password before you start a tunnel.
+
 ---
 
 ## 4. Settings (.env)
@@ -290,7 +292,7 @@ Open that link on the phone. It changes each time the tunnel restarts. Stop it w
 
 ```powershell
 docker build -t route-optimizer .
-docker run -d --name route-optimizer -p 8000:8000 -v ro-data:/data -e RO_SEED=1 --env-file .env route-optimizer
+docker run -d --name route-optimizer -p 127.0.0.1:8000:8000 -v ro-data:/data -e RO_SEED=1 --env-file .env route-optimizer
 ```
 
 Leave out `--env-file .env` if you have no `.env`. The SQLite file lives in the `ro-data` volume.
