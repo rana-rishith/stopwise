@@ -40,10 +40,10 @@ DEMO_ACCOUNTS = [
     ("manager@routeoptimizer.local", "Manager@Route2026", RoleType.OPERATIONS_MANAGER, "Rohit Verma"),
 ]
 DEMO_DRIVERS = [
-    ("driver1@routeoptimizer.local", "Arjun Meena", "+91 90000 00001"),
-    ("driver2@routeoptimizer.local", "Kavita Rathore", "+91 90000 00002"),
-    ("driver3@routeoptimizer.local", "Imran Khan", "+91 90000 00003"),
-    ("driver4@routeoptimizer.local", "Suresh Yadav", "+91 90000 00004"),
+    ("driver1@routeoptimizer.local", "Arjun Meena", "+91 00000 00001"),
+    ("driver2@routeoptimizer.local", "Kavita Rathore", "+91 00000 00002"),
+    ("driver3@routeoptimizer.local", "Imran Khan", "+91 00000 00003"),
+    ("driver4@routeoptimizer.local", "Suresh Yadav", "+91 00000 00004"),
 ]
 DRIVER_PASSWORD = "Driver@Route2026"
 
@@ -88,7 +88,7 @@ def seed_demo(session: Session, day: date | None = None, n_customers: int = 45, 
         c = Customer(
             name=f"{loc} {KINDS[rng.randrange(len(KINDS))]} #{k + 1:02d}",
             address=f"Plot {rng.randint(1, 250)}, {loc}, Jaipur",
-            phone=f"+91 98{rng.randint(10_000_000, 99_999_999)}",
+            phone=f"+91 00000 {rng.randint(10_000, 99_999)}",  # starts with 0, so it can never be a real Indian mobile number
             latitude=p.lat,
             longitude=p.lng,
             geocode_status=GeocodeStatus.RESOLVED,
