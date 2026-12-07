@@ -244,10 +244,10 @@ Docker runs the app and a PostgreSQL database in containers. You don't need Pyth
 ```powershell
 cd route-optimizer
 copy .env.example .env          # optional: keys and settings
-docker compose up --build -d    # first build takes a few minutes
+$env:RO_SEED="1"; docker compose up --build -d    # demo data, local use only; omit RO_SEED on a server
 ```
 
-Open http://localhost:8000 and sign in with a demo account. Demo data is loaded on the first start only.
+Open http://localhost:8000. With `RO_SEED=1`, demo data and the public demo accounts are loaded on the first start only. Never set it on a server.
 
 ### Everyday commands
 

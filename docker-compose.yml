@@ -40,7 +40,7 @@ services:
     environment:
       RO_DATABASE_URL: postgresql+psycopg://route:${POSTGRES_PASSWORD:-route}@db:5432/route_optimizer
       RO_DATA_DIR: /data
-      RO_SEED: ${RO_SEED:-1}                  # demo data on first start (skipped once users exist)
+      RO_SEED: ${RO_SEED:-}                   # empty = no demo data; RO_SEED=1 for demo data with public passwords (local use only)
       FORWARDED_ALLOW_IPS: "*"                # trust X-Forwarded-Proto from the tunnel / Caddy
     ports:
       - "${RO_PORT:-8000}:8000"
