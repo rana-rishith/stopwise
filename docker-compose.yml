@@ -43,7 +43,7 @@ services:
       RO_SEED: ${RO_SEED:-}                   # empty = no demo data; RO_SEED=1 for demo data with public passwords (local use only)
       FORWARDED_ALLOW_IPS: "*"                # trust X-Forwarded-Proto from the tunnel / Caddy
     ports:
-      - "${RO_PORT:-8000}:8000"
+      - "127.0.0.1:${RO_PORT:-8000}:8000"     # localhost only; the tunnel and Caddy reach app:8000 inside Docker
     volumes:
       - appdata:/data                         # secret key, POD photos, matrix cache, audit log
     healthcheck:
