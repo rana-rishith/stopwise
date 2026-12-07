@@ -1,4 +1,4 @@
-"""UserRepository: queries for one ERD entity (Class Diagram 3). Short forms: see base.py."""
+"""UserRepository: queries for one domain entity. Short forms: see base.py."""
 
 from __future__ import annotations
 
@@ -18,5 +18,5 @@ class UserRepository(Repository[User]):
         return self.s.scalars(select(User).where(func.lower(User.username) == u.lower())).first()
 
     def find_by_email(self, email: str) -> User | None:
-        """Account by email, case-insensitive (sign-in uses email, REQ-49)."""
+        """Account by email, case-insensitive (sign-in uses email)."""
         return self.s.scalars(select(User).where(func.lower(User.email) == email.strip().lower())).first()

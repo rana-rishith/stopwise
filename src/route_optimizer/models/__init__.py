@@ -1,4 +1,4 @@
-"""Domain model - the nine ERD entities, with the operations of Class Diagram 1.
+"""Domain model - the nine domain entities and their operations.
 
 One module per entity:
     user.py                  USER
@@ -23,11 +23,10 @@ service_duration, max_shift_duration  minutes (int)
 total_distance                        kilometres (float)
 total_duration                        minutes (int)
 open/close times, time windows, ETAs  wall-clock ``time`` in the configured
-                                      time zone (BR-10)
+                                      time zone
 actual timestamps                     timezone-aware ``datetime``, stored UTC
 
-Attributes beyond the ERD (each needed by a numbered SRS requirement) are
-marked with the requirement in a comment.
+Attributes that need explaining carry a short comment.
 """
 
 from route_optimizer.models.base import Base, _enum, s_to_time, time_to_s, utcnow

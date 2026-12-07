@@ -1,4 +1,4 @@
-"""Persistence layer (Class Diagram 3).
+"""Persistence layer.
 
 Every repository realises the generic ``Repository[T]`` interface, so the
 service layer depends on an abstraction rather than on SQL. Repositories

@@ -1,4 +1,4 @@
-"""DepotRepository: queries for one ERD entity (Class Diagram 3). Short forms: see base.py."""
+"""DepotRepository: queries for one domain entity. Short forms: see base.py."""
 
 from __future__ import annotations
 
@@ -14,5 +14,5 @@ class DepotRepository(Repository[Depot]):
     model = Depot
 
     def find_default(self) -> Depot | None:
-        """The single depot (CON-5)."""
+        """The single depot."""
         return self.s.scalars(select(Depot).order_by(Depot.id).limit(1)).first()

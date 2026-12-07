@@ -1,4 +1,4 @@
-"""ERD entity PROOF_OF_DELIVERY (Class Diagram 1).
+"""Entity PROOF_OF_DELIVERY.
 
 Relationships name other entities as strings or type hints only; SQLAlchemy
 resolves them once every entity module is imported (see models/__init__.py).
@@ -31,13 +31,13 @@ class ProofOfDelivery(Base):
     __tablename__ = "proof_of_delivery"
     id: Mapped[int] = mapped_column("pod_id", primary_key=True)
     route_stop_id: Mapped[int] = mapped_column(ForeignKey("route_stop.route_stop_id", ondelete="CASCADE"), unique=True)
-    photo_url: Mapped[str] = mapped_column(Text, default="[]")  # JSON list, up to 3 (REQ-39)
+    photo_url: Mapped[str] = mapped_column(Text, default="[]")  # JSON list, up to 3
     gps_latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     gps_longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    signature_data: Mapped[str] = mapped_column(Text, default="")  # PNG data URL (REQ-38)
-    recipient_name: Mapped[str] = mapped_column(String(100), default="")  # REQ-38
-    captured_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("user.user_id"), nullable=True)  # REQ-40
+    signature_data: Mapped[str] = mapped_column(Text, default="")  # PNG data URL
+    recipient_name: Mapped[str] = mapped_column(String(100), default="")
+    captured_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("user.user_id"), nullable=True)
 
     route_stop: Mapped[RouteStop] = relationship(back_populates="pod")
     captured_by: Mapped[User | None] = relationship()
@@ -56,7 +56,7 @@ class ProofOfDelivery(Base):
         self.photo_url = json.dumps(list(value))
 
     def capture(self, recipient_name: str, signature_data: str, lat: float | None, lng: float | None, by: User) -> None:
-        """Fill the POD fields from what the driver captured (REQ-38, REQ-40)."""
+        """Fill the POD fields from what the driver captured."""
         self.recipient_name = recipient_name
         self.signature_data = signature_data
         self.gps_latitude, self.gps_longitude = lat, lng
@@ -67,5 +67,5 @@ class ProofOfDelivery(Base):
         """True when no position was given or it is a valid latitude/longitude."""
         lat, lng = self.gps_latitude, self.gps_longitude
         if lat is None or lng is None:
-            return True  # position is optional ("where available", REQ-40)
+            return True  # position is optional ("where available")
         return -90 <= lat <= 90 and -180 <= lng <= 180

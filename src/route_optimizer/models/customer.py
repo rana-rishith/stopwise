@@ -1,4 +1,4 @@
-"""ERD entity CUSTOMER (Class Diagram 1).
+"""Entity CUSTOMER.
 
 Relationships name other entities as strings or type hints only; SQLAlchemy
 resolves them once every entity module is imported (see models/__init__.py).
@@ -30,8 +30,8 @@ class Customer(Base):
     latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     phone: Mapped[str] = mapped_column(String(32), default="")
-    geocode_status: Mapped[GeocodeStatus] = mapped_column(_enum(GeocodeStatus), default=GeocodeStatus.RESOLVED)  # REQ-4
-    geocode_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)  # REQ-4
+    geocode_status: Mapped[GeocodeStatus] = mapped_column(_enum(GeocodeStatus), default=GeocodeStatus.RESOLVED)
+    geocode_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     orders: Mapped[list[Order]] = relationship(back_populates="customer")
 
@@ -47,5 +47,5 @@ class Customer(Base):
 
     @property
     def is_resolved(self) -> bool:
-        """True when geocoding succeeded and coordinates exist (REQ-5)."""
+        """True when geocoding succeeded and coordinates exist."""
         return self.geocode_status == GeocodeStatus.RESOLVED and self.get_location() is not None

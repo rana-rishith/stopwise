@@ -1,6 +1,6 @@
-"""Generic Repository[T] (Class Diagram 3): add, get, list, delete for one entity type.
+"""Generic Repository[T]: add, get, list, delete for one entity type.
 
-Persistence layer (Class Diagram 3).
+Persistence layer.
 
 Every repository realises the generic ``Repository[T]`` interface, so the
 service layer depends on an abstraction rather than on SQL. Repositories

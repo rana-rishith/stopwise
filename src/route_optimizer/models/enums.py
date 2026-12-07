@@ -10,7 +10,7 @@ import enum
 
 
 # ---------------------------------------------------------------- enumerations
-class RoleType(str, enum.Enum):  # REQ-50
+class RoleType(str, enum.Enum):
     ADMINISTRATOR = "ADMINISTRATOR"
     DISPATCHER = "DISPATCHER"
     OPERATIONS_MANAGER = "OPERATIONS_MANAGER"
@@ -19,8 +19,8 @@ class RoleType(str, enum.Enum):  # REQ-50
 
 class RecordStatus(str, enum.Enum):
     ACTIVE = "ACTIVE"
-    UNAVAILABLE = "UNAVAILABLE"  # REQ-9: temporarily out of service
-    INACTIVE = "INACTIVE"  # REQ-8, REQ-11: deactivated instead of deleted
+    UNAVAILABLE = "UNAVAILABLE"  # temporarily out of service
+    INACTIVE = "INACTIVE"  # deactivated instead of deleted
 
 
 class OrderStatus(str, enum.Enum):
@@ -32,7 +32,7 @@ class OrderStatus(str, enum.Enum):
     CANCELLED = "CANCELLED"
 
 
-class RouteStatus(str, enum.Enum):  # BR-1
+class RouteStatus(str, enum.Enum):
     DRAFT = "DRAFT"
     APPROVED = "APPROVED"
     DISPATCHED = "DISPATCHED"
@@ -47,13 +47,13 @@ class StopStatus(str, enum.Enum):
     FAILED = "FAILED"
 
 
-class LockType(str, enum.Enum):  # REQ-26
+class LockType(str, enum.Enum):
     NONE = "NONE"
     VEHICLE = "VEHICLE"
     POSITION = "POSITION"
 
 
-class GeocodeStatus(str, enum.Enum):  # REQ-4, REQ-5
+class GeocodeStatus(str, enum.Enum):
     RESOLVED = "RESOLVED"
     PENDING = "PENDING"
     UNRESOLVED = "UNRESOLVED"

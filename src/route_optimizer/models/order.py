@@ -1,4 +1,4 @@
-"""ERD entity ORDER (Class Diagram 1).
+"""Entity ORDER.
 
 Relationships name other entities as strings or type hints only; SQLAlchemy
 resolves them once every entity module is imported (see models/__init__.py).
@@ -34,7 +34,7 @@ class Order(Base):
     __tablename__ = "order"
     id: Mapped[int] = mapped_column("order_id", primary_key=True)
     customer_id: Mapped[int] = mapped_column(ForeignKey("customer.customer_id"))
-    reference: Mapped[str] = mapped_column(String(40), unique=True, index=True)  # REQ-1 stop reference
+    reference: Mapped[str] = mapped_column(String(40), unique=True, index=True)  # stop reference
     order_date: Mapped[date] = mapped_column(Date, index=True)  # planned delivery date
     demand: Mapped[float] = mapped_column(Float)
     window_start: Mapped[time] = mapped_column(Time)
@@ -42,8 +42,8 @@ class Order(Base):
     service_duration: Mapped[int] = mapped_column(Integer, default=10)  # minutes
     priority: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[OrderStatus] = mapped_column(_enum(OrderStatus), default=OrderStatus.PENDING, index=True)
-    notes: Mapped[str] = mapped_column(Text, default="")  # REQ-30
-    unassigned_reason: Mapped[str] = mapped_column(String(255), default="")  # REQ-19
+    notes: Mapped[str] = mapped_column(Text, default="")
+    unassigned_reason: Mapped[str] = mapped_column(String(255), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     customer: Mapped[Customer] = relationship(back_populates="orders")
@@ -59,5 +59,5 @@ class Order(Base):
 
     @property
     def is_editable(self) -> bool:
-        """REQ-6: no changes once its plan has been dispatched."""
+        """No changes once its plan has been dispatched."""
         return self.status in (OrderStatus.PENDING, OrderStatus.PLANNED, OrderStatus.CANCELLED)

@@ -1,4 +1,4 @@
-"""VehicleRepository: queries for one ERD entity (Class Diagram 3). Short forms: see base.py."""
+"""VehicleRepository: queries for one domain entity. Short forms: see base.py."""
 
 from __future__ import annotations
 
@@ -27,5 +27,5 @@ class VehicleRepository(Repository[Vehicle]):
         return list(self.s.scalars(q.order_by(Vehicle.id)))
 
     def is_referenced(self, vehicle_id: int) -> bool:
-        """True when any route uses the vehicle (REQ-11)."""
+        """True when any route uses the vehicle."""
         return self.s.scalar(select(func.count()).select_from(Route).where(Route.vehicle_id == vehicle_id)) > 0

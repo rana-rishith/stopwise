@@ -1,4 +1,4 @@
-"""PodRepository: queries for one ERD entity (Class Diagram 3). Short forms: see base.py."""
+"""PodRepository: queries for one domain entity. Short forms: see base.py."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ class PodRepository(Repository[ProofOfDelivery]):
         return self.s.scalars(select(ProofOfDelivery).where(ProofOfDelivery.route_stop_id == stop_id)).first()
 
     def find_older_than(self, cutoff: date) -> list[ProofOfDelivery]:
-        """POD records from routes before a date (retention, BR-8)."""
+        """POD records from routes before a date (retention)."""
         q = (
             select(ProofOfDelivery)
             .join(RouteStop, ProofOfDelivery.route_stop_id == RouteStop.id)

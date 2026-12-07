@@ -1,4 +1,4 @@
-"""RouteStopRepository: queries for one ERD entity (Class Diagram 3). Short forms: see base.py."""
+"""RouteStopRepository: queries for one domain entity. Short forms: see base.py."""
 
 from __future__ import annotations
 

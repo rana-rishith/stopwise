@@ -7,23 +7,21 @@ service_duration, max_shift_duration  minutes (int)
 total_distance                        kilometres (float)
 total_duration                        minutes (int)
 open/close times, time windows, ETAs  wall-clock ``time`` in the configured
-                                      time zone (BR-10)
+                                      time zone
 actual timestamps                     timezone-aware ``datetime``, stored UTC
 
-Attributes beyond the ERD (each needed by a numbered SRS requirement) are
-marked with the requirement in a comment.
+Attributes that need explaining carry a short comment.
 
 Keywords and short forms used in this file
 ------------------------------------------
 ORM            : object-relational mapper (SQLAlchemy) - Python classes mapped to tables
-ERD            : entity-relationship diagram (the nine persistent entities)
 PK / FK        : primary key / foreign key
 TW             : time window - earliest and latest time service may start at a stop
 ETA            : estimated time of arrival
 POD            : proof of delivery - recipient name, signature, photos, GPS position
 GPS            : Global Positioning System - here, the phone's latitude/longitude
 lock           : dispatcher's pin of a stop to a vehicle or to a position, honoured on re-
-                 optimisation (REQ-26)
+                 optimisation
 UTC            : Coordinated Universal Time; all timestamps are stored in UTC
 naive datetime : datetime without a time zone; treated as UTC here
 (Full list: GLOSSARY.md at the repository root.)

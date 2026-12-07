@@ -1,4 +1,4 @@
-"""ERD entity USER (Class Diagram 1).
+"""Entity USER.
 
 Relationships name other entities as strings or type hints only; SQLAlchemy
 resolves them once every entity module is imported (see models/__init__.py).
@@ -29,20 +29,20 @@ class User(Base):
     __tablename__ = "user"
     id: Mapped[int] = mapped_column("user_id", primary_key=True)
     username: Mapped[str] = mapped_column(String(64), unique=True)
-    email: Mapped[str] = mapped_column(String(254), unique=True, index=True)  # REQ-49
+    email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     full_name: Mapped[str] = mapped_column(String(120))
     role: Mapped[RoleType] = mapped_column(_enum(RoleType))
     status: Mapped[RecordStatus] = mapped_column(_enum(RecordStatus), default=RecordStatus.ACTIVE)
-    failed_logins: Mapped[int] = mapped_column(Integer, default=0)  # SEC-3
-    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # SEC-3
-    password_changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)  # SEC-4
-    session_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # SEC-4: bumped on sign-out
+    failed_logins: Mapped[int] = mapped_column(Integer, default=0)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    password_changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    session_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # bumped on sign-out
 
     driver: Mapped[Driver | None] = relationship(back_populates="user", uselist=False)
 
     def authenticate(self, pwd: str) -> bool:
-        """True when the account is active and the password matches (Class Diagram 1)."""
+        """True when the account is active and the password matches."""
         from route_optimizer.core.security import verify_password
 
         return self.status == RecordStatus.ACTIVE and verify_password(pwd, self.password_hash)

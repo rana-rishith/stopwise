@@ -1,4 +1,4 @@
-"""ERD entity ROUTE_STOP (Class Diagram 1).
+"""Entity ROUTE_STOP.
 
 Relationships name other entities as strings or type hints only; SQLAlchemy
 resolves them once every entity module is imported (see models/__init__.py).
@@ -39,7 +39,7 @@ class RouteStop(Base):
     est_arrival_time: Mapped[time] = mapped_column(Time)
     act_arrival_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[StopStatus] = mapped_column(_enum(StopStatus), default=StopStatus.PENDING)
-    # REQ-23 schedule detail, REQ-43/44 live ETA, REQ-26 lock, REQ-32/33 outcome record
+    # Schedule detail, live ETA, lock, outcome record
     est_service_start: Mapped[time] = mapped_column(Time)
     est_departure_time: Mapped[time] = mapped_column(Time)
     wait_minutes: Mapped[int] = mapped_column(Integer, default=0)
@@ -80,7 +80,7 @@ class RouteStop(Base):
         return max(0, (eta_s - time_to_s(self.order.window_end)) // 60)
 
     def is_late(self, now_s: int | None = None) -> bool:
-        """REQ-44: at risk when the expected arrival is after the window."""
+        """At risk when the expected arrival is after the window."""
         return self.is_open and self.get_delay(now_s) > 0
 
     @property

@@ -1,4 +1,4 @@
-"""DriverRepository: queries for one ERD entity (Class Diagram 3). Short forms: see base.py."""
+"""DriverRepository: queries for one domain entity. Short forms: see base.py."""
 
 from __future__ import annotations
 
@@ -24,5 +24,5 @@ class DriverRepository(Repository[Driver]):
         return self.s.scalars(select(Driver).where(Driver.user_id == user_id)).first()
 
     def is_referenced(self, driver_id: int) -> bool:
-        """True when any route uses the driver (REQ-11)."""
+        """True when any route uses the driver."""
         return self.s.scalar(select(func.count()).select_from(Route).where(Route.driver_id == driver_id)) > 0

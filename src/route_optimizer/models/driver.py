@@ -1,4 +1,4 @@
-"""ERD entity DRIVER (Class Diagram 1).
+"""Entity DRIVER.
 
 Relationships name other entities as strings or type hints only; SQLAlchemy
 resolves them once every entity module is imported (see models/__init__.py).
@@ -26,7 +26,7 @@ if TYPE_CHECKING:  # type hints only; avoids circular imports
 class Driver(Base):
     __tablename__ = "driver"
     id: Mapped[int] = mapped_column("driver_id", primary_key=True)
-    # REQ-53: link to the sign-in account so a driver sees only their routes.
+    # Link to the sign-in account so a driver sees only their routes.
     user_id: Mapped[int | None] = mapped_column(ForeignKey("user.user_id"), unique=True, nullable=True)
     name: Mapped[str] = mapped_column(String(120))
     license_no: Mapped[str] = mapped_column(String(32), default="")

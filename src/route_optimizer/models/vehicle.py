@@ -1,4 +1,4 @@
-"""ERD entity VEHICLE (Class Diagram 1).
+"""Entity VEHICLE.
 
 Relationships name other entities as strings or type hints only; SQLAlchemy
 resolves them once every entity module is imported (see models/__init__.py).

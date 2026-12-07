@@ -1,4 +1,4 @@
-"""ERD entity ROUTE (Class Diagram 1).
+"""Entity ROUTE.
 
 Relationships name other entities as strings or type hints only; SQLAlchemy
 resolves them once every entity module is imported (see models/__init__.py).
@@ -43,11 +43,11 @@ class Route(Base):
     total_distance: Mapped[float] = mapped_column(Float, default=0.0)  # km
     total_duration: Mapped[int] = mapped_column(Integer, default=0)  # minutes
     status: Mapped[RouteStatus] = mapped_column(_enum(RouteStatus), default=RouteStatus.DRAFT, index=True)
-    # REQ-20 plan metrics, REQ-17 estimate flag, REQ-27 approval record
+    # Plan metrics, travel-time estimate flag, approval record
     total_load: Mapped[float] = mapped_column(Float, default=0.0)
     depart_time: Mapped[time | None] = mapped_column(Time, nullable=True)
     return_time: Mapped[time | None] = mapped_column(Time, nullable=True)
-    eta_return: Mapped[time | None] = mapped_column(Time, nullable=True)  # REQ-43
+    eta_return: Mapped[time | None] = mapped_column(Time, nullable=True)
     engine: Mapped[str] = mapped_column(String(16), default="")
     solver_runtime_s: Mapped[float] = mapped_column(Float, default=0.0)
     travel_estimated: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -65,7 +65,7 @@ class Route(Base):
         back_populates="route", order_by="RouteStop.sequence_no", cascade="all, delete-orphan"
     )
 
-    # BR-4: one route per vehicle per date
+    # One route per vehicle per date
     __table_args__ = (UniqueConstraint("route_date", "vehicle_id", name="uq_route_vehicle_date"),)
 
     @property
@@ -106,7 +106,7 @@ class Route(Base):
             s.order.status = OrderStatus.DISPATCHED
 
     def counts(self) -> dict[str, int]:
-        """Delivered / failed / remaining stop counts (REQ-43)."""
+        """Delivered / failed / remaining stop counts."""
         out = {"delivered": 0, "failed": 0, "remaining": 0}
         for s in self.stops:
             if s.status == StopStatus.DELIVERED:

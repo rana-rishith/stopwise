@@ -1,4 +1,4 @@
-"""ERD entity DEPOT (Class Diagram 1).
+"""Entity DEPOT.
 
 Relationships name other entities as strings or type hints only; SQLAlchemy
 resolves them once every entity module is imported (see models/__init__.py).

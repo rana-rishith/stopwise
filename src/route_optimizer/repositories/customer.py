@@ -1,4 +1,4 @@
-"""CustomerRepository: queries for one ERD entity (Class Diagram 3). Short forms: see base.py."""
+"""CustomerRepository: queries for one domain entity. Short forms: see base.py."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ class CustomerRepository(Repository[Customer]):
         )
 
     def find_unresolved(self) -> list[Customer]:
-        """Customers without usable coordinates (REQ-5)."""
+        """Customers without usable coordinates."""
         return list(
             self.s.scalars(
                 select(Customer).where(Customer.geocode_status != GeocodeStatus.RESOLVED).order_by(Customer.id)
