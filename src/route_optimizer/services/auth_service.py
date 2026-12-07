@@ -134,6 +134,14 @@ class AuthService:
     ) -> User:
         """Create an account; driver accounts also get a Driver record."""
         self.require(actor, "users.manage")
+        return self._create(actor.email, email, full_name, role, password, contact_number, license_no)
+
+    def create_admin(self, email: str, password: str, full_name: str = "Administrator") -> User:
+        """Create an administrator with no signed-in actor: the CLI path for the first account on a server."""
+        return self._create("cli", email, full_name, RoleType.ADMINISTRATOR, password)
+
+    def _create(self, actor_email, email, full_name, role, password, contact_number="", license_no="") -> User:
+        """Validate and store a new account, then record it in the audit log."""
         email = (email or "").strip().lower()
         if not EMAIL_RE.match(email):
             raise ServiceError("Enter a valid email address.")
@@ -155,7 +163,7 @@ class AuthService:
                 Driver(user_id=user.id, name=user.full_name, contact_number=contact_number[:32], license_no=license_no[:32])
             )
         self.s.commit()
-        audit.record("account_created", actor.email, account=email, role=role.value)
+        audit.record("account_created", actor_email, account=email, role=role.value)
         return user
 
     def update_user(self, actor: User, user_id: int, full_name: str, role: RoleType, status: RecordStatus) -> User:

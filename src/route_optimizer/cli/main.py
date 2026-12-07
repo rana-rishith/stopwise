@@ -1,6 +1,7 @@
 """Command line: ``python -m route_optimizer <command>`` (or ``route-optimizer``).
 
   init-db [--seed] [--date YYYY-MM-DD]   create or upgrade the database
+  create-admin --email E                  add an administrator (password is asked, never an argument)
   serve [--host H] [--port P] [--reload] run the web application
   geocode                                 locate pending addresses now
   purge-pod                               delete POD older than the retention period (BR-8)
@@ -70,6 +71,30 @@ def cmd_init_db(args) -> None:
             print(f"  {'DRIVER':<20} driver1..4@routeoptimizer.local     {DRIVER_PASSWORD}")
 
 
+def cmd_create_admin(args) -> None:
+    """CLI 'create-admin': add an administrator without the public demo accounts (first server install)."""
+    from getpass import getpass
+
+    from route_optimizer.core import audit
+    from route_optimizer.core.config import get_settings
+    from route_optimizer.core.db import Database
+    from route_optimizer.services import AuthService, ServiceError
+
+    settings = get_settings()
+    _migrate(settings)
+    audit.configure(settings.audit_log)
+    password = getpass("New password: ")
+    if getpass("Repeat the password: ") != password:
+        raise SystemExit("The passwords are not the same. No account was created.")
+    db = Database(settings.database_url)
+    with db.SessionLocal() as s:
+        try:
+            user = AuthService(s, settings).create_admin(args.email, password)
+        except ServiceError as e:
+            raise SystemExit(f"{e} No account was created.") from None
+    print(f"Administrator created: {user.email}")
+
+
 def cmd_serve(args) -> None:
     """CLI 'serve': migrate, then start the ASGI (Asynchronous Server Gateway Interface) server uvicorn."""
     import uvicorn
@@ -122,6 +147,9 @@ def main(argv: list[str] | None = None) -> None:
     a.add_argument("--seed", action="store_true", help="add demo data (Jaipur depot, fleet, users, orders)")
     a.add_argument("--date", help="first demo delivery date (default today)")
     a.set_defaults(fn=cmd_init_db)
+    a = sub.add_parser("create-admin", help="add an administrator (asks for the password)")
+    a.add_argument("--email", required=True)
+    a.set_defaults(fn=cmd_create_admin)
     a = sub.add_parser("serve", help="run the web application")
     a.add_argument("--host", default="127.0.0.1")
     a.add_argument("--port", type=int, default=8000)

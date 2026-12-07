@@ -158,3 +158,27 @@ def test_password_hash_roundtrip():
 def test_customer_unresolved_without_coordinates(session):
     c = Customer(name="n", address="a", geocode_status=GeocodeStatus.RESOLVED)
     assert not c.is_resolved
+
+
+def test_cli_create_admin_creates_once_and_refuses_duplicate(tmp_path, monkeypatch, capsys):
+    from route_optimizer.cli.main import main
+    from route_optimizer.core.config import get_settings
+    from route_optimizer.core.db import Database
+
+    monkeypatch.setenv("RO_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("RO_DATABASE_URL", "sqlite:///" + (tmp_path / "ro.db").as_posix())
+    monkeypatch.setattr("getpass.getpass", lambda prompt="": "Long-enough-pass1")
+    main(["create-admin", "--email", "Boss@Example.com"])
+    assert "Administrator created: boss@example.com" in capsys.readouterr().out
+
+    with Database(get_settings().database_url).SessionLocal() as s:
+        user = s.query(User).filter_by(email="boss@example.com").one()
+        assert user.role == RoleType.ADMINISTRATOR
+        assert verify_password("Long-enough-pass1", user.password_hash)
+    assert '"account_created"' in (tmp_path / "audit.log").read_text(encoding="utf-8")
+
+    with pytest.raises(SystemExit, match="already exists"):
+        main(["create-admin", "--email", "boss@example.com"])
+    monkeypatch.setattr("getpass.getpass", lambda prompt="": "short")
+    with pytest.raises(SystemExit, match="at least"):
+        main(["create-admin", "--email", "other@example.com"])
