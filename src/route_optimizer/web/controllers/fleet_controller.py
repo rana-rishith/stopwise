@@ -1,4 +1,4 @@
-"""FleetController - SRS 4.2 Fleet, Depot and Driver Management.
+"""FleetController - fleet, depot and driver management.
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -26,7 +26,7 @@ router = APIRouter(include_in_schema=False)
 
 @router.get("/fleet")
 def fleet(request: Request, edit: int | None = None, user: User = Depends(requires("fleet.view")), db: Session = Depends(get_db)):
-    """Fleet page: vehicles, drivers and the depot (REQ-7..11)."""
+    """Fleet page: vehicles, drivers and the depot."""
     vehicles = VehicleRepository(db).find_all()
     return render(
         request,
@@ -51,7 +51,7 @@ def save_depot(
     user: User = Depends(requires("fleet.edit")),
     db: Session = Depends(get_db),
 ):
-    """Create or update the single depot (CON-5 single depot)."""
+    """Create or update the single depot (the app has one depot)."""
     s = request.app.state.settings
     return attempt(
         request,
@@ -89,7 +89,7 @@ def save_vehicle(
 def vehicle_status(
     request: Request, vehicle_id: int, status: str = Form(...), user: User = Depends(requires("fleet.edit")), db: Session = Depends(get_db)
 ):
-    """Set a vehicle Active / Unavailable / Inactive (REQ-9)."""
+    """Set a vehicle Active / Unavailable / Inactive."""
     return attempt(
         request,
         lambda: FleetService(db, request.app.state.settings).set_vehicle_status(vehicle_id, RecordStatus(status)),
@@ -100,7 +100,7 @@ def vehicle_status(
 
 @router.post("/fleet/vehicles/{vehicle_id}/delete")
 def vehicle_delete(request: Request, vehicle_id: int, user: User = Depends(requires("fleet.edit")), db: Session = Depends(get_db)):
-    """Delete a vehicle that no plan uses (REQ-11)."""
+    """Delete a vehicle that no plan uses."""
     return attempt(request, lambda: FleetService(db, request.app.state.settings).delete_vehicle(vehicle_id), "Vehicle deleted.", ok_url="/fleet")
 
 
@@ -138,5 +138,5 @@ def driver_status(
 
 @router.post("/fleet/drivers/{driver_id}/delete")
 def driver_delete(request: Request, driver_id: int, user: User = Depends(requires("fleet.edit")), db: Session = Depends(get_db)):
-    """Delete a driver that no plan uses (REQ-11)."""
+    """Delete a driver that no plan uses."""
     return attempt(request, lambda: FleetService(db, request.app.state.settings).delete_driver(driver_id), "Driver deleted.", ok_url="/fleet#drivers")

@@ -1,9 +1,9 @@
-"""AuthController (Class Diagram 3): sign in, sign out, own password, dashboard.
+"""AuthController: sign in, sign out, own password, dashboard.
 
 Keywords and short forms used in this file
 ------------------------------------------
 session (web) : signed cookie that remembers who is signed in
-lockout       : temporary account lock after repeated failed sign-ins (SEC-3)
+lockout       : temporary account lock after repeated failed sign-ins
 CSRF          : cross-site request forgery; blocked with a per-session token on every form/API write
 PRG           : post/redirect/get - after a form post, redirect so a refresh does not resubmit
 controller    : web route handler: reads the request, calls a service, renders or redirects
@@ -35,7 +35,7 @@ def login_form(request: Request, next: str = "/"):
 
 @router.post("/login")
 def login(request: Request, email: str = Form(""), password: str = Form(""), next: str = Form("/"), db: Session = Depends(get_db)):
-    """Check credentials (with lockout, SEC-3), start a fresh session, send drivers to /driver."""
+    """Check credentials (with lockout), start a fresh session, send drivers to /driver."""
     try:
         user = AuthService(db, request.app.state.settings).authenticate(email, password)
     except ServiceError as exc:
@@ -49,7 +49,7 @@ def login(request: Request, email: str = Form(""), password: str = Form(""), nex
 @router.post("/logout")
 def logout(request: Request, user: User = Depends(page_user), db: Session = Depends(get_db)):
     """End the session and log the sign-out. Bumping session_version makes the
-    old cookie useless on the server too, even if someone copied it (SEC-4)."""
+    old cookie useless on the server too, even if someone copied it."""
     user.session_version = (user.session_version or 0) + 1
     db.commit()
     audit.record("sign_out", user.email)
@@ -72,7 +72,7 @@ def change_password(
     user: User = Depends(page_user),
     db: Session = Depends(get_db),
 ):
-    """Change own password; other sessions end because the password fingerprint changes (SEC-4)."""
+    """Change own password; other sessions end because the password fingerprint changes."""
     if new != confirm:
         flash(request, "The new passwords do not match.", "error")
         return back("/account/password")
@@ -81,7 +81,7 @@ def change_password(
     except ServiceError as exc:
         flash(request, exc.message, "error")
         return back("/account/password")
-    start_session(request, user)  # SEC-4: other sessions end, this one continues
+    start_session(request, user)  # other sessions end, this one continues
     flash(request, "Password changed.", "ok")
     return back("/")
 

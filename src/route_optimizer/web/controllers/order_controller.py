@@ -1,9 +1,9 @@
-"""OrderController (Class Diagram 3) - SRS 4.1 Stop and Order Import.
+"""OrderController - stop and order import.
 
 Keywords and short forms used in this file
 ------------------------------------------
 CSV        : comma-separated values - spreadsheet import/export format
-UTF-8      : standard Unicode text encoding (REQ-1)
+UTF-8      : standard Unicode text encoding
 geocoding  : turning an address into latitude/longitude
 TW         : time window - earliest and latest time service may start at a stop
 PRG        : post/redirect/get - after a form post, redirect so a refresh does not resubmit
@@ -29,7 +29,7 @@ router = APIRouter(include_in_schema=False)
 
 
 def geocode_in_background(app) -> None:
-    """REQ-4: resolve addresses after the import response is sent."""
+    """Resolve addresses after the import response is sent."""
     session = app.state.db.SessionLocal()
     try:
         OrderService(session, app.state.settings).geocode_pending(make_geocoder(app.state.settings))
@@ -110,7 +110,7 @@ def edit_order(request: Request, order_id: int, user: User = Depends(requires("o
 
 @router.post("/orders/{order_id}/edit")
 async def update_order(request: Request, order_id: int, user: User = Depends(requires("orders.edit")), db: Session = Depends(get_db)):
-    """Save edits to an order that is not yet approved/dispatched (REQ-6)."""
+    """Save edits to an order that is not yet approved/dispatched."""
     form = await request.form()
     svc = OrderService(db, request.app.state.settings)
 
@@ -125,7 +125,7 @@ async def update_order(request: Request, order_id: int, user: User = Depends(req
 
 @router.post("/orders/{order_id}/delete")
 def delete_order(request: Request, order_id: int, user: User = Depends(requires("orders.edit")), db: Session = Depends(get_db)):
-    """Delete an order that is not yet approved/dispatched (REQ-6)."""
+    """Delete an order that is not yet approved/dispatched."""
     return attempt(request, lambda: OrderService(db, request.app.state.settings).delete_order(order_id), "Order deleted.", ok_url="/orders")
 
 
@@ -149,7 +149,7 @@ def reschedule_order(
 
 @router.get("/orders/import")
 def import_form(request: Request, date: str | None = None, user: User = Depends(requires("orders.edit"))):
-    """CSV import page with the column list (REQ-1)."""
+    """CSV import page with the column list."""
     return render(request, "orders/import.html", day=day_param(request, date), report=None, header=CSV_TEMPLATE_HEADER)
 
 
@@ -169,7 +169,7 @@ async def import_csv(
     user: User = Depends(requires("orders.edit")),
     db: Session = Depends(get_db),
 ):
-    """Validate and import a CSV; show accepted/rejected rows (REQ-1..3)."""
+    """Validate and import a CSV; show accepted/rejected rows."""
     d = day_param(request, date)
     raw = await file.read(5 * 1024 * 1024 + 1)
     try:
@@ -186,7 +186,7 @@ async def import_csv(
 
 @router.get("/orders/unresolved")
 def unresolved(request: Request, user: User = Depends(requires("orders.view")), db: Session = Depends(get_db)):
-    """Addresses that could not be located, with a map to place them (REQ-5)."""
+    """Addresses that could not be located, with a map to place them."""
     return render(request, "orders/unresolved.html", customers=CustomerRepository(db).find_unresolved())
 
 
@@ -199,7 +199,7 @@ def set_location(
     user: User = Depends(requires("orders.edit")),
     db: Session = Depends(get_db),
 ):
-    """Save coordinates picked on the map for a customer (REQ-5)."""
+    """Save coordinates picked on the map for a customer."""
     def run():
         """Validate both coordinates were given and call the service."""
         lat, lng = opt_float(latitude), opt_float(longitude)

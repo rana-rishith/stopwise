@@ -1,8 +1,8 @@
-"""PodController (Class Diagram 3) - SRS 4.6.
+"""PodController - proof of delivery files.
 
 ``upload`` is used by the driver screen; ``view`` by everyone allowed to
 see the stop. Files are only reachable through short-lived signed links
-bound to the viewer (SEC-7).
+bound to the viewer.
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -39,7 +39,7 @@ def _visible_stop(request: Request, db: Session, stop_id: int, user: User) -> Ro
 
 @router.get("/stops/{stop_id}")
 def view(request: Request, stop_id: int, user: User = Depends(page_user), db: Session = Depends(get_db)):
-    """Stop detail with its proof of delivery and signed photo links (SEC-7)."""
+    """Stop detail with its proof of delivery and signed photo links."""
     stop = _visible_stop(request, db, stop_id, user)
     svc = PodService(db, request.app.state.settings)
     pod = stop.pod
@@ -80,7 +80,7 @@ async def upload(
 def delete(
     request: Request, stop_id: int, reason: str = Form(""), user: User = Depends(requires("pod.delete")), db: Session = Depends(get_db)
 ):
-    """Administrator deletes a POD record; the deletion is audited (REQ-42)."""
+    """Administrator deletes a POD record; the deletion is audited."""
     return attempt(
         request,
         lambda: PodService(db, request.app.state.settings).delete(stop_id, user, reason),
@@ -91,7 +91,7 @@ def delete(
 
 @router.get("/pod/files/{token}")
 def file(request: Request, token: str, user: User = Depends(page_user), db: Session = Depends(get_db)):
-    """Serve a POD photo for a valid, unexpired, user-bound token (SEC-7)."""
+    """Serve a POD photo for a valid, unexpired, user-bound token."""
     path = PodService(db, request.app.state.settings).resolve_file(token, user)
     media = "image/png" if path.suffix == ".png" else "image/jpeg"
     return FileResponse(path, media_type=media, headers={"Cache-Control": "private, max-age=600"})

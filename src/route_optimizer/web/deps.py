@@ -55,7 +55,7 @@ def get_db(request: Request) -> Iterator[Session]:
 
 # ---------------------------------------------------------------- sessions
 def start_session(request: Request, user: User) -> None:
-    """SEC-4: a fresh session per sign-in, bound to the password."""
+    """A fresh session per sign-in, bound to the password."""
     request.session.clear()
     now = int(time.time())
     request.session.update(
@@ -64,7 +64,7 @@ def start_session(request: Request, user: User) -> None:
 
 
 def _session_user(request: Request, db: Session) -> User | None:
-    """User from the signed session cookie, enforcing max age, idle timeout and password fingerprint (SEC-4)."""
+    """User from the signed session cookie, enforcing max age, idle timeout and password fingerprint."""
     sess = request.session
     uid = sess.get("uid")
     if not uid:
@@ -79,7 +79,7 @@ def _session_user(request: Request, db: Session) -> User | None:
         user is None
         or user.status != RecordStatus.ACTIVE
         or sess.get("pwf") != fingerprint(user.password_hash)
-        or sess.get("sv", 0) != (user.session_version or 0)  # signed out (SEC-4)
+        or sess.get("sv", 0) != (user.session_version or 0)  # signed out
     ):
         sess.clear()
         return None
@@ -89,7 +89,7 @@ def _session_user(request: Request, db: Session) -> User | None:
 
 
 def _bearer_user(request: Request, db: Session) -> User | None:
-    """User from an 'Authorization: Bearer <token>' header (API clients, SRS 3.4)."""
+    """User from an 'Authorization: Bearer <token>' header (API clients)."""
     auth = request.headers.get("authorization", "")
     if not auth.lower().startswith("bearer "):
         return None
@@ -102,7 +102,7 @@ def _bearer_user(request: Request, db: Session) -> User | None:
         user is None
         or user.status != RecordStatus.ACTIVE
         or data.get("pwf") != fingerprint(user.password_hash)
-        or data.get("sv", 0) != (user.session_version or 0)  # signed out (SEC-4)
+        or data.get("sv", 0) != (user.session_version or 0)  # signed out
     ):
         return None
     request.state.bearer = True
@@ -146,7 +146,7 @@ def api_user(request: Request, db: Session = Depends(get_db)) -> User:
 
 
 def permit(user: User, action: str) -> None:
-    """SEC-5 / REQ-55: server-side check for every request, logged on refusal."""
+    """Server-side check for every request, logged on refusal."""
     if user.role not in PERMISSIONS.get(action, ()):
         audit.record("authorization_rejected", user.email, action=action, role=user.role.value)
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Your role does not allow this action.")

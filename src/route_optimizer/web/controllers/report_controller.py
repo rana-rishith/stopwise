@@ -1,10 +1,10 @@
-"""ReportController - SRS 4.7 Reporting and Export (REQ-45 to REQ-48).
+"""ReportController - reporting and export.
 
 Keywords and short forms used in this file
 ------------------------------------------
 CSV        : comma-separated values - spreadsheet import/export format
 BOM        : byte order mark - invisible first character that tells Excel a CSV is UTF-8
-UTF-8      : standard Unicode text encoding (REQ-1)
+UTF-8      : standard Unicode text encoding
 controller : web route handler: reads the request, calls a service, renders or redirects
 (Full list: GLOSSARY.md at the repository root.)
 """
@@ -46,7 +46,7 @@ def reports(
 
 @router.get("/reports/export.csv")
 def export(request: Request, date: str | None = None, user: User = Depends(requires("reports.view")), db: Session = Depends(get_db)):
-    """Download the plan as CSV, one row per stop (REQ-47)."""
+    """Download the plan as CSV, one row per stop."""
     d = day_param(request, date)
     body = ReportService(db, request.app.state.settings).export_csv(d)
     return Response(

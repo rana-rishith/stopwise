@@ -1,13 +1,13 @@
-"""Driver screens - SRS 4.5/4.6 from the driver's side, Figure 5.3.
+"""Driver screens - route execution and proof of delivery from the driver's side.
 
 The pages are thin: status changes and proof of delivery go through the
 REST API from JavaScript, which queues them on the phone while offline
-and replays them in order when the signal returns (REQ-34, REQ-41).
+and replays them in order when the signal returns.
 
 Keywords and short forms used in this file
 ------------------------------------------
 POD            : proof of delivery - recipient name, signature, photos, GPS position
-IndexedDB      : browser database used as the driver's offline outbox (REQ-34, REQ-41)
+IndexedDB      : browser database used as the driver's offline outbox
 service worker : browser script that caches the driver page so it opens offline
 Maps URLs      : Google's free deep links that open Google Maps directions without an API key
 controller     : web route handler: reads the request, calls a service, renders or redirects
@@ -33,10 +33,10 @@ router = APIRouter(include_in_schema=False)
 
 @router.get("/driver")
 def driver_home(request: Request, user: User = Depends(requires("stops.execute")), db: Session = Depends(get_db)):
-    """Driver's phone screen: safety notice once per shift (SAF-4), then the next stop."""
+    """Driver's phone screen: safety notice once per shift, then the next stop."""
     settings = request.app.state.settings
     d = today(settings.timezone)
-    # SAF-4: safety notice acknowledged once per shift (per day, per sign-in)
+    # Safety notice acknowledged once per shift (per day, per sign-in)
     if request.session.get("safety_ack") != d.isoformat():
         return render(request, "driver/safety.html")
     driver = DriverRepository(db).find_by_user(user.id)

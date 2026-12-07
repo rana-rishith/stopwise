@@ -38,7 +38,7 @@ class RequestTooLarge(Exception):
 
 
 class BodyLimitMiddleware:
-    """Refuse oversized request bodies before they are parsed (SEC-8).
+    """Refuse oversized request bodies before they are parsed.
 
     Checks Content-Length up front, and also counts streamed bytes for
     requests without it (chunked uploads)."""

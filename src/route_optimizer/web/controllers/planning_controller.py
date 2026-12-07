@@ -1,11 +1,11 @@
-"""PlanningController (Class Diagram 3) - SRS 4.3 and 4.4, Figure 5.1.
+"""PlanningController - build, optimise, review and approve the plan.
 
 Keywords and short forms used in this file
 ------------------------------------------
 Leaflet    : open-source JavaScript map library used for the plan map
 JSON       : JavaScript Object Notation - the API's data format
 lock       : dispatcher's pin of a stop to a vehicle or to a position, honoured on re-optimisation
-             (REQ-26)
+
 PRG        : post/redirect/get - after a form post, redirect so a refresh does not resubmit
 Maps URLs  : Google's free deep links that open Google Maps directions without an API key
 controller : web route handler: reads the request, calls a service, renders or redirects
@@ -29,7 +29,7 @@ from route_optimizer.web.deps import flash, get_db, page_user, render, requires
 router = APIRouter(include_in_schema=False)
 
 # Distinct but print-friendly route colours; routes are also labelled R1, R2...
-# so identity never depends on colour alone (QUA-8).
+# so identity never depends on colour alone.
 # Route identity colours on the map. Deliberately no green, red or orange:
 # those three are reserved for status (success, failure, in progress).
 ROUTE_COLOURS = ["#1a73e8", "#9334e6", "#12b5cb", "#e52592", "#3949ab", "#795548", "#5f6368", "#00838f", "#ab47bc", "#283593"]
@@ -67,7 +67,7 @@ def map_payload(depot, routes, extra_points=None) -> str:
 
 @router.get("/plan")
 def plan_builder(request: Request, date: str | None = None, user: User = Depends(requires("plan.view")), db: Session = Depends(get_db)):
-    """Plan builder (Figure 5.1): orders, vehicle/driver pairing, capacity check, engine choice."""
+    """Plan builder: orders, vehicle/driver pairing, capacity check, engine choice."""
     settings = request.app.state.settings
     d = day_param(request, date)
     planner = RoutePlanningService(db, settings)
@@ -117,7 +117,7 @@ async def start_optimise(request: Request, user: User = Depends(requires("plan.e
 
 @router.get("/plan/jobs/{job_id}")
 def job_page(request: Request, job_id: str, user: User = Depends(requires("plan.view"))):
-    """Progress page for a running optimisation (REQ-18)."""
+    """Progress page for a running optimisation."""
     job = request.app.state.jobs.get(job_id)
     if job is None:
         raise ServiceError("That optimisation run is no longer available.")
@@ -126,7 +126,7 @@ def job_page(request: Request, job_id: str, user: User = Depends(requires("plan.
 
 @router.post("/plan/jobs/{job_id}/cancel")
 def cancel_job(request: Request, job_id: str, user: User = Depends(requires("plan.edit"))):
-    """Cancel a running optimisation from a plain form post (REQ-21)."""
+    """Cancel a running optimisation from a plain form post."""
     job = request.app.state.jobs.cancel(job_id)
     if job is None:
         raise ServiceError("That optimisation run is no longer available.")
@@ -135,7 +135,7 @@ def cancel_job(request: Request, job_id: str, user: User = Depends(requires("pla
 
 @router.get("/plan/review")
 def review(request: Request, date: str | None = None, user: User = Depends(requires("plan.view")), db: Session = Depends(get_db)):
-    """Plan review: map + route tables + warnings + unassigned orders (REQ-22..27)."""
+    """Plan review: map + route tables + warnings + unassigned orders."""
     settings = request.app.state.settings
     d = day_param(request, date)
     planner = RoutePlanningService(db, settings)
@@ -182,13 +182,13 @@ def _review_url(request: Request, db: Session, stop_id: int | None = None, route
 
 
 def _warn(request: Request, warnings: dict[int, list[str]]) -> str:
-    """Flash every constraint warning and return a one-line summary (REQ-25)."""
+    """Flash every constraint warning and return a one-line summary."""
     n = sum(len(w) for w in warnings.values())
     if n:
         for msgs in warnings.values():
             for m in msgs:
                 flash(request, m, "warn")
-        return f"Change saved with {n} constraint warning(s) (REQ-25)."
+        return f"Change saved with {n} constraint warning(s)."
     return "Change saved; all routes remain feasible."
 
 
@@ -225,7 +225,7 @@ def unassign_stop(request: Request, stop_id: int, user: User = Depends(requires(
 def lock_stop(
     request: Request, stop_id: int, lock: str = Form("NONE"), user: User = Depends(requires("plan.edit")), db: Session = Depends(get_db)
 ):
-    """Lock a stop to its vehicle or its position for re-optimisation (REQ-26)."""
+    """Lock a stop to its vehicle or its position for re-optimisation."""
     url = _review_url(request, db, stop_id)
     svc = RoutePlanningService(db, request.app.state.settings)
     value = LockType(lock) if lock in LockType.__members__ else LockType.NONE
@@ -254,7 +254,7 @@ def replan_route(request: Request, route_id: int, user: User = Depends(requires(
 def set_driver(
     request: Request, route_id: int, driver_id: str = Form(""), user: User = Depends(requires("drivers.assign")), db: Session = Depends(get_db)
 ):
-    """Pair a driver with a route before dispatch (REQ-10)."""
+    """Pair a driver with a route before dispatch."""
     url = _review_url(request, db, route_id=route_id)
     svc = DispatchService(db, request.app.state.settings)
     return attempt(request, lambda: svc.assign(route_id, opt_int(driver_id)), "Driver updated.", ok_url=url)
@@ -262,7 +262,7 @@ def set_driver(
 
 @router.post("/plan/approve")
 def approve(request: Request, date: str = Form(...), user: User = Depends(requires("plan.edit")), db: Session = Depends(get_db)):
-    """Approve the draft plan (REQ-27)."""
+    """Approve the draft plan."""
     d = day_param(request, date)
     svc = RoutePlanningService(db, request.app.state.settings)
 
@@ -317,7 +317,7 @@ def route_legs_for(depot, route):
 
 @router.get("/routes/{route_id}/sheet")
 def route_sheet(request: Request, route_id: int, user: User = Depends(page_user), db: Session = Depends(get_db)):
-    """Printable route sheet ("release route sheets", Figure 5.1)."""
+    """Printable route sheet ("release route sheets")."""
     route = RouteRepository(db).find_full(route_id)
     if route is None or not DispatchService(db, request.app.state.settings).visible_to(route, user):
         raise ServiceError("Route not found.")

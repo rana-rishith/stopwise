@@ -1,4 +1,4 @@
-"""DispatchController (Class Diagram 3) - SRS 4.5 and 4.7 (dispatch board).
+"""DispatchController - the dispatch board.
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -24,7 +24,7 @@ router = APIRouter(include_in_schema=False)
 
 @router.post("/plan/dispatch")
 def dispatch(request: Request, date: str = Form(...), user: User = Depends(requires("plan.edit")), db: Session = Depends(get_db)):
-    """Release the approved plan to the drivers (REQ-28)."""
+    """Release the approved plan to the drivers."""
     d = day_param(request, date)
     svc = DispatchService(db, request.app.state.settings)
     return attempt(request, lambda: svc.release(d, user), "Plan dispatched. Drivers can now see their routes.", ok_url=f"/board?date={d}",
@@ -33,7 +33,7 @@ def dispatch(request: Request, date: str = Form(...), user: User = Depends(requi
 
 @router.post("/plan/recall")
 def recall(request: Request, date: str = Form(...), user: User = Depends(requires("plan.edit")), db: Session = Depends(get_db)):
-    """Recall a dispatched plan to draft (REQ-36)."""
+    """Recall a dispatched plan to draft."""
     d = day_param(request, date)
     svc = DispatchService(db, request.app.state.settings)
     return attempt(request, lambda: svc.recall(d, user), "Plan recalled to draft.", ok_url=f"/plan/review?date={d}", fail_url=f"/board?date={d}")
@@ -41,7 +41,7 @@ def recall(request: Request, date: str = Form(...), user: User = Depends(require
 
 @router.get("/board")
 def board(request: Request, date: str | None = None, user: User = Depends(requires("plan.view")), db: Session = Depends(get_db)):
-    """Dispatch board page, auto-refreshing every 10 s (REQ-43, PER-5)."""
+    """Dispatch board page, auto-refreshing every 10 s."""
     settings = request.app.state.settings
     d = day_param(request, date)
     rows = DispatchService(db, settings).board(d)

@@ -52,7 +52,7 @@ def create_app(settings: Settings | None = None, create_tables: bool = True) -> 
     app = FastAPI(
         title="Route Optimizer API",
         version=APP_VERSION,
-        description="Delivery Route Planning and Dispatch System - REST interface (SRS 3.3).",
+        description="Delivery Route Planning and Dispatch System - REST interface.",
         docs_url="/api/docs",
         redoc_url=None,
         openapi_url="/api/v1/openapi.json",
@@ -85,7 +85,7 @@ def create_app(settings: Settings | None = None, create_tables: bool = True) -> 
         same_site="lax",
         https_only=settings.secure_cookies,
     )
-    # Outermost first: size limit before anything reads the body (SEC-8),
+    # Outermost first: size limit before anything reads the body,
     # security headers on every response.
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(BodyLimitMiddleware)
@@ -120,7 +120,7 @@ def create_app(settings: Settings | None = None, create_tables: bool = True) -> 
 
     @app.get("/health", include_in_schema=False)
     def health():
-        """OTH-11: database plus external service configuration."""
+        """Database plus external service configuration."""
         from sqlalchemy import text
 
         out = {"status": "ok", "database": "ok", "routing": settings.routing_provider, "geocoder": settings.geocoder}

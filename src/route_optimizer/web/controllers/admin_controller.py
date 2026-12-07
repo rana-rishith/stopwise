@@ -1,9 +1,9 @@
-"""Account administration (REQ-51) and the audit log viewer (SEC-6).
+"""Account administration and the audit log viewer.
 
 Keywords and short forms used in this file
 ------------------------------------------
 RBAC       : role-based access control - permissions come from the user's role
-audit log  : append-only record of security and plan events (SEC-6)
+audit log  : append-only record of security and plan events
 controller : web route handler: reads the request, calls a service, renders or redirects
 (Full list: GLOSSARY.md at the repository root.)
 """
@@ -25,7 +25,7 @@ router = APIRouter(include_in_schema=False)
 
 @router.get("/admin/users")
 def users(request: Request, user: User = Depends(requires("users.manage")), db: Session = Depends(get_db)):
-    """Account list with inline edit forms (administrators only, REQ-51)."""
+    """Account list with inline edit forms (administrators only)."""
     return render(request, "admin/users.html", users=UserRepository(db).find_all(), roles=list(RoleType), statuses=list(RecordStatus))
 
 
@@ -79,5 +79,5 @@ def reset_password(
 
 @router.get("/admin/audit")
 def audit_log(request: Request, user: User = Depends(requires("audit.view"))):
-    """Show recent audit events (SEC-6)."""
+    """Show recent audit events."""
     return render(request, "admin/audit.html", entries=audit.read_recent(300))
