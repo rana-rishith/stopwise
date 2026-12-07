@@ -305,14 +305,19 @@ Leave out `--env-file .env` if you have no `.env`. The SQLite file lives in the 
    RO_SECURE_COOKIES=1
    RO_SECRET_KEY=<long random value>     # python -c "import secrets; print(secrets.token_urlsafe(48))"
    POSTGRES_PASSWORD=<strong password>
-   RO_SEED=                              # empty: no demo data
+   RO_SEED=                              # empty: never seed on a server
    ```
 3. `docker compose --profile https up -d`. Caddy gets a free Let's Encrypt certificate.
-4. Sign in as the administrator and change every demo password, or start without demo data and create accounts under **Admin**.
+4. Do not seed. Create the first administrator. The command asks for the password:
+
+   ```bash
+   docker compose exec app route-optimizer create-admin --email you@example.com
+   ```
+5. Sign in as this administrator. Create the other accounts under **Admin**.
 
 Set `POSTGRES_PASSWORD` **before** the first start. PostgreSQL only reads it when the `pgdata` volume is created; changing it later needs `docker compose down -v` (which deletes the data) or an `ALTER USER` in the database console.
 
-Checklist before exposing it to the internet: `RO_SECRET_KEY` set, `RO_SECURE_COOKIES=1`, a strong `POSTGRES_PASSWORD`, demo passwords changed, port 8000 closed in the firewall (only 80/443 open), regular `pg_dump` backups.
+Checklist before exposing it to the internet: `RO_SECRET_KEY` set, `RO_SECURE_COOKIES=1`, a strong `POSTGRES_PASSWORD`, no demo accounts (`RO_SEED` empty), port 8000 closed in the firewall (only 80/443 open), regular `pg_dump` backups.
 
 ---
 
@@ -422,6 +427,7 @@ Run inside the virtual environment (or `docker compose exec app ...`):
 |---|---|
 | `route-optimizer init-db` | create or upgrade the database schema |
 | `route-optimizer init-db --seed [--date YYYY-MM-DD]` | same, plus demo data (only into an empty database) |
+| `route-optimizer create-admin --email E` | add an administrator; asks for the password (use this on a server, not `--seed`) |
 | `route-optimizer serve [--host 0.0.0.0] [--port 8000] [--reload]` | start the web server; `--host 0.0.0.0` lets phones on your Wi-Fi reach it |
 | `route-optimizer geocode` | locate addresses that are still pending |
 | `route-optimizer purge-pod` | delete proof of delivery older than `RO_POD_RETENTION_DAYS` |

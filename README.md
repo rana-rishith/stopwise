@@ -61,7 +61,7 @@ Open `http://127.0.0.1:8000`. The `--seed` option adds demo orders for today and
 $env:RO_SEED="1"; docker compose up --build -d
 ```
 
-This command starts the app and PostgreSQL at `http://localhost:8000`. `RO_SEED=1` loads the demo data and the demo accounts. Do not use `RO_SEED=1` with the `tunnel` or `https` profile, because these profiles make the demo accounts public. On a server, do not set `RO_SEED`. Set `POSTGRES_PASSWORD` and `RO_SECRET_KEY` in `.env` before you start the app on a server.
+This command starts the app and PostgreSQL at `http://localhost:8000`. `RO_SEED=1` loads the demo data and the demo accounts. Do not use `RO_SEED=1` with the `tunnel` or `https` profile, because these profiles make the demo accounts public. On a server, do not set `RO_SEED`. Set `POSTGRES_PASSWORD` and `RO_SECRET_KEY` in `.env` before you start the app on a server. To get the first administrator on a server, run `docker compose exec app route-optimizer create-admin --email you@example.com`. The command asks for the password.
 
 ## Try a demo in five minutes
 
