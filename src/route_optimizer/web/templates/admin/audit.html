@@ -1,8 +1,8 @@
-{# Append-only audit log viewer (SEC-6). #}
+{# Append-only audit log viewer. #}
 {% extends "layout/base.html" %}
 {% block title %}Audit log{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Audit log</h1><p class="sub">Append-only record of security and plan events, newest first <span class="req">SEC-6</span></p></div></div>
+<div class="page-head"><div><h1>Audit log</h1><p class="sub">Append-only record of security and plan events, newest first</p></div></div>
 <div class="table-wrap"><table class="compact">
   <thead><tr><th>When (UTC)</th><th>Event</th><th>User</th><th>Detail</th></tr></thead>
   <tbody>{% for e in entries %}

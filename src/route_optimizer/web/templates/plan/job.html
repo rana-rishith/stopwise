@@ -1,11 +1,11 @@
-{# Live progress of an optimisation run with cancel (REQ-18, REQ-21). DFD 2.1-2.4 shown as steps. #}
+{# Live progress of an optimisation run with cancel. The four solver stages are shown as steps. #}
 {% extends "layout/base.html" %}
 {% import "layout/macros.html" as m with context %}
 {% block title %}Optimising{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Optimising routes for {{ job.day }}</h1>
   <p class="sub">Engine: {{ 'Google OR-Tools' if job.engine == 'ortools' else 'project heuristics' }} · budget {{ job.time_limit_s }} s
-    <span class="req">REQ-18</span> <span class="req">REQ-21</span></p></div></div>
+   </p></div></div>
 <div id="job" class="panel" data-job="{{ job.id }}" data-limit="{{ job.time_limit_s }}" style="max-width:720px">
   <div class="progress" aria-hidden="true"><div id="bar"></div></div>
   <dl class="kv" style="margin-top:12px">
@@ -20,7 +20,7 @@
   </p>
   <p class="muted">Cancelling discards this run; the previous draft, if any, stays as it was.</p>
 </div>
-<ol class="steps" style="max-width:720px; margin-top:16px" aria-label="Route optimisation process (Figure 5.2)">
+<ol class="steps" style="max-width:720px; margin-top:16px" aria-label="Route optimisation process">
   <li><b>2.1</b>Build distance matrix</li><li><b>2.2</b>Construct initial routes</li><li><b>2.3</b>Improve routes</li><li><b>2.4</b>Check feasibility</li>
 </ol>
 {% endblock %}

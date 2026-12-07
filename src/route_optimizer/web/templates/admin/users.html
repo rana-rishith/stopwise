@@ -1,9 +1,9 @@
-{# Account administration (REQ-50, REQ-51). #}
+{# Account administration. #}
 {% extends "layout/base.html" %}
 {% import "layout/macros.html" as m with context %}
 {% block title %}Accounts{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Accounts</h1><p class="sub">Only administrators manage accounts <span class="req">REQ-50</span> <span class="req">REQ-51</span></p></div>
+<div class="page-head"><div><h1>Accounts</h1><p class="sub">Only administrators manage accounts</p></div>
   <div class="actions"><a class="btn" href="/admin/audit">Audit log</a></div></div>
 <div class="table-wrap"><table class="compact">
   <thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th><th>Locked until</th><th>Save</th><th>Reset password</th></tr></thead>

@@ -1,5 +1,5 @@
-// Short forms: REQ-18 = time budget, REQ-21 = cancel; the page polls GET /api/v1/jobs/{id} once a second.
-// Optimisation progress (REQ-18) with cancel (REQ-21). Polls the job API.
+// The page polls GET /api/v1/jobs/{id} once a second.
+// Optimisation progress with cancel. Polls the job API.
 (function () {
   "use strict";
   var box = document.getElementById("job");

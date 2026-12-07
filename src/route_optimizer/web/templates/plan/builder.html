@@ -1,4 +1,4 @@
-{# Plan builder (Figure 5.1): orders, vehicle/driver pairing (REQ-9/10), capacity check, engine + time budget (REQ-18). #}
+{# Plan builder: orders, vehicle/driver pairing, capacity check, engine + time budget. #}
 {% extends "layout/base.html" %}
 {% import "layout/macros.html" as m with context %}
 {% block title %}Build plan{% endblock %}
@@ -10,7 +10,7 @@
 
 {% if jobs %}<div class="note warn">An optimisation for this date is running. <a href="/plan/jobs/{{ jobs[0].id }}">Watch its progress</a>.</div>{% endif %}
 {% if status not in ['NONE', 'DRAFT'] %}
-  <div class="note">This plan is {{ status|lower }}. Only a draft can be re-optimised (BR-1). <a href="/plan/review?date={{ day }}">Open the plan</a>.</div>
+  <div class="note">This plan is {{ status|lower }}. Only a draft can be re-optimised. <a href="/plan/review?date={{ day }}">Open the plan</a>.</div>
 {% endif %}
 
 <form method="post" action="/plan/optimise">
@@ -19,8 +19,8 @@
   <section class="panel">
     <h2>1. Orders for the day</h2>
     {% set resolved = orders|selectattr('customer.is_resolved')|list %}
-    <p>{{ resolved|length }} order(s) will be planned{% if capacity.unresolved %}; <a href="/orders/unresolved">{{ capacity.unresolved }} without a location</a> are left out (REQ-5){% endif %}.
-      {% if status == 'DRAFT' %}Orders already on the draft are included again; locked stops keep their vehicle and position (REQ-26).{% endif %}</p>
+    <p>{{ resolved|length }} order(s) will be planned{% if capacity.unresolved %}; <a href="/orders/unresolved">{{ capacity.unresolved }} without a location</a> are left out{% endif %}.
+      {% if status == 'DRAFT' %}Orders already on the draft are included again; locked stops keep their vehicle and position.{% endif %}</p>
     <div class="table-wrap" style="max-height:420px; overflow:auto">
     <table class="compact">
       <thead><tr><th>Ref</th><th>Recipient</th><th class="num">kg</th><th>Window</th><th>State</th></tr></thead>
@@ -36,7 +36,7 @@
 
   <section class="panel">
     <h2>2. Vehicles and drivers</h2>
-    <p class="muted">Tick the vehicles available today and pair each with a driver (REQ-9, REQ-10). Pairings can also be changed after optimising.</p>
+    <p class="muted">Tick the vehicles available today and pair each with a driver. Pairings can also be changed after optimising.</p>
     <table class="compact">
       <thead><tr><th>Use</th><th>Vehicle</th><th class="num">Capacity</th><th class="num">Shift</th><th>Driver</th></tr></thead>
       <tbody>
@@ -65,7 +65,7 @@
         </select></div>
       <div class="field"><label for="time_limit">Time budget (s)</label>
         <input id="time_limit" type="number" name="time_limit" min="{{ settings.min_time_limit_s }}" max="{{ settings.max_time_limit_s }}" value="{{ settings.default_time_limit_s }}">
-        <small>{{ settings.min_time_limit_s }}–{{ settings.max_time_limit_s }} s; the best plan found is returned when it runs out <span class="req">REQ-18</span></small></div>
+        <small>{{ settings.min_time_limit_s }}–{{ settings.max_time_limit_s }} s; the best plan found is returned when it runs out</small></div>
     </div>
     {% if can('plan.edit') and status in ['NONE','DRAFT'] %}
       <button class="primary" type="submit" {{ 'disabled' if not orders or not vehicles }}>Optimise routes</button>

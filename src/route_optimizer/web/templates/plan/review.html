@@ -1,4 +1,4 @@
-{# Plan review (REQ-22..27): map + route tables in sync, manual moves, locks, warnings, approve/dispatch/recall. ETA = estimated time of arrival. #}
+{# Plan review: map + route tables in sync, manual moves, locks, warnings, approve/dispatch/recall. ETA = estimated time of arrival. #}
 {% extends "layout/base.html" %}
 {% import "layout/macros.html" as m with context %}
 {% block title %}Review plan{% endblock %}
@@ -43,7 +43,7 @@
   <div class="figure"><div class="label">Load carried</div><div class="value">{{ '%.0f'|format(totals.load) }}<small> kg</small></div></div>
 </div>
 {% set nviol = warnings.values()|map('length')|sum %}
-{% if nviol %}<div class="note risk"><b>{{ nviol }} constraint violation(s).</b> The plan cannot be approved until they are fixed (REQ-27). They are listed under each route.</div>{% endif %}
+{% if nviol %}<div class="note risk"><b>{{ nviol }} constraint violation(s).</b> The plan cannot be approved until they are fixed. They are listed under each route.</div>{% endif %}
 
 <div id="planmap" class="map review-map" data-plan='{{ map_json }}'></div>
 {{ m.map_legend() }}
@@ -117,7 +117,7 @@
           {% if editable %}<td>{% if o.customer.is_resolved %}<form method="post" action="/plan/orders/{{ o.id }}/assign" class="inline">{{ m.csrf_field() }}
             <select name="route_id" aria-label="Route">{% for r2 in routes %}<option value="{{ r2.id }}">R{{ loop.index }}</option>{% endfor %}</select><button class="small">Add</button></form>{% endif %}</td>{% endif %}
         </tr>{% endfor %}</tbody></table>
-      <p class="caption">Each reason names the constraint that could not be met (REQ-19). Adding one by hand may create a warning.</p>
+      <p class="caption">Each reason names the constraint that could not be met. Adding one by hand may create a warning.</p>
     {% else %}<p class="muted">Every order is on a route.</p>{% endif %}
   </section>
 </div>

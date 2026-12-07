@@ -1,4 +1,4 @@
-{# Driver phone screen (Figure 5.3): next stop card, arrived/delivered/failed (REQ-32/33), POD capture (REQ-37..39), offline queue (REQ-34). All logic in static/js/pages/driver.js. #}
+{# Driver phone screen: next stop card, arrived/delivered/failed, POD capture, offline queue. All logic in static/js/pages/driver.js. #}
 {% extends "layout/base.html" %}
 {% import "layout/macros.html" as m with context %}
 {% block title %}My route{% endblock %}
@@ -40,7 +40,7 @@
       <button type="button" class="danger wide" data-act="fail-open">Could not deliver</button>
     </div>
     <div data-fail hidden style="margin-top:10px">
-      <p class="seq">Tap the reason to record a failed delivery <span class="req">REQ-33</span> <span class="req">SAF-2</span></p>
+      <p class="seq">Tap the reason to record a failed delivery</p>
       <div class="reason-list">{% for r in reasons %}<button type="button" class="danger" data-act="failed" data-reason="{{ r }}">{{ r }}</button>{% endfor %}</div>
     </div>
   </section>
@@ -50,7 +50,7 @@
     <a class="btn" href="/driver">Refresh</a></section>
 
   <section id="pod" class="stop-card" hidden>
-    <div class="seq">Proof of delivery <span class="req">REQ-37</span></div>
+    <div class="seq">Proof of delivery</div>
     <h2 id="pod-title"></h2>
     <div class="field"><label for="pod-name">Recipient name</label><input id="pod-name" maxlength="100" autocomplete="off"></div>
     <div class="field"><label>Signature</label><canvas id="sigpad" class="sigpad"></canvas>

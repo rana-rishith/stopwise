@@ -1,4 +1,4 @@
-// Addresses to fix (REQ-5): copy the clicked map point into the focused stop's form.
+// Addresses to fix: copy the clicked map point into the focused stop's form.
 (function () {
   var target = null;
   RO.pickFor = function (input) { target = input.closest("form"); };

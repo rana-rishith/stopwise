@@ -12,8 +12,6 @@
 .note.risk { background: var(--red-tint); }
 .note.warn { background: var(--orange-tint); }
 .note.ok { background: var(--green-tint); }
-/* SRS cross-references (REQ-n) stay visible for the viva but quiet. */
-.req { font-size: .7rem; color: var(--muted); background: var(--surface-2); border-radius: var(--pill); padding: 1px 7px; white-space: nowrap; vertical-align: 1px; }
 
 /* Status chips: tinted pill + dot + text label. */
 .tag {

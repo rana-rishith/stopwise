@@ -1,17 +1,16 @@
 // Short forms: POD = proof of delivery, IndexedDB = browser database used as the offline outbox,
-// SAF = safety requirement, REQ = functional requirement in the SRS (Software Requirements Specification),
 // CSRF = cross-site request forgery token, 2xx/4xx/5xx = HTTP success / client error / server error.
 //
 // Driver screen: stop actions, proof of delivery and the offline outbox.
 //
-// REQ-32  arrived / delivered / failed, with time, user and device position
-// REQ-34  updates made without signal are queued on the phone and sent in the
+// Arrived / delivered / failed, with time, user and device position
+// Updates made without signal are queued on the phone and sent in the
 //         order recorded, without loss or duplication
-// REQ-37  proof of delivery prompted after "delivered", can be skipped
-// REQ-38  recipient name + signature drawn on screen
-// REQ-39  up to three photos, compressed on the phone to 1 MB or less
-// REQ-41  artefacts captured offline wait on the phone until upload succeeds
-// SAF-2   each action is at most three taps (failed = 2 taps: "Could not deliver", then the reason)
+// Proof of delivery prompted after "delivered", can be skipped
+// Recipient name + signature drawn on screen
+// Up to three photos, compressed on the phone to 1 MB or less
+// Artefacts captured offline wait on the phone until upload succeeds
+// Each action is at most three taps (failed = 2 taps: "Could not deliver", then the reason)
 //
 // Outbox rules
 //   * every item is tagged with the signed-in user's id; only that user's items are sent
@@ -63,7 +62,7 @@
   function mine(items) { return items.filter(function (i) { return i.user === USER; }); }
   function enqueue(item) {
     item.user = USER;
-    item.recordedAt = item.recordedAt || new Date().toISOString();  // device time of the action (REQ-34)
+    item.recordedAt = item.recordedAt || new Date().toISOString();  // device time of the action
     return run(OUT, "readwrite", function (s) { return s.add(item); }).then(refreshCounts);
   }
   function remove(seq) { return run(OUT, "readwrite", function (s) { return s.delete(seq); }); }
@@ -209,7 +208,7 @@
   document.getElementById("sig-clear").addEventListener("click", sizePad);
   window.addEventListener("resize", function () { if (!podPanel.hidden) { sizePad(); } });  // rotation clears the pad
 
-  // Re-encode a photo as JPEG of 1 MB or less (REQ-39). Bounded: at most 8 tries.
+  // Re-encode a photo as JPEG of 1 MB or less. Bounded: at most 8 tries.
   function compress(file) {
     return new Promise(function (res, rej) {
       var img = new Image(); var url = URL.createObjectURL(file);

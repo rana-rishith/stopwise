@@ -1,11 +1,11 @@
-{# Create or edit one order. Coordinates optional; geocoding fills them (REQ-4). #}
+{# Create or edit one order. Coordinates optional; geocoding fills them. #}
 {% extends "layout/base.html" %}
 {% import "layout/macros.html" as m with context %}
 {% block title %}{{ 'Edit ' ~ order.reference if order else 'New order' }}{% endblock %}
 {% block content %}
 {% set v = values or {} %}
 <div class="page-head"><div><h1>{{ 'Edit ' ~ order.reference if order else 'New order' }}</h1>
-  <p class="sub">A stop with demand, service time and a delivery window <span class="req">REQ-6</span></p></div></div>
+  <p class="sub">A stop with demand, service time and a delivery window</p></div></div>
 <form method="post" class="panel" style="max-width:820px">
   {{ m.csrf_field() }}
   {% if order %}

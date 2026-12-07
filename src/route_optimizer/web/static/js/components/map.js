@@ -1,10 +1,10 @@
-// Short forms: OSM = OpenStreetMap (map tiles, free, no key), REQ-22 = map/table sync, REQ-5 = place unresolved stops.
+// Short forms: OSM = OpenStreetMap (map tiles, free, no key).
 // Leaflet map of a plan: depot, numbered stops, one polyline per route.
 // Tiles: standard OpenStreetMap tiles (free, no key). CARTO was dropped in
 // Oct 2026 because its basemaps started returning "API KEY REQUIRED" tiles.
 // Pin colours: route colour = still to do, green = delivered, red = failed,
 // orange = driver has arrived (in progress). Depot = dark square "D".
-// Map attribution is always shown (SRS OTH-7).
+// Map attribution is always shown.
 (function () {
   "use strict";
   var TILE = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -69,7 +69,7 @@
     });
     if (Object.keys(layers).length > 1) { L.control.layers(null, layers, { collapsed: true }).addTo(map); }
     if (bounds.length) { map.fitBounds(bounds, { padding: [24, 24] }); } else { map.setView([26.9124, 75.7873], 11); }
-    // Keep map and table in sync (REQ-22): clicking a row opens its marker.
+    // Keep map and table in sync: clicking a row opens its marker.
     document.querySelectorAll("[data-focus-lat]").forEach(function (row) {
       row.addEventListener("click", function (e) {
         if (e.target.closest("form,button,a,select,input")) { return; }
@@ -80,7 +80,7 @@
     return map;
   }
 
-  // REQ-5: place an unresolved stop on the map by clicking.
+  // Place an unresolved stop on the map by clicking.
   function picker(el) {
     var map = baseMap(el);
     var latIn = document.getElementById(el.getAttribute("data-lat"));

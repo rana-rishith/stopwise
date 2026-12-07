@@ -1,11 +1,11 @@
-{# Addresses geocoding could not locate; click the map to place them (REQ-5). #}
+{# Addresses geocoding could not locate; click the map to place them. #}
 {% extends "layout/base.html" %}
 {% import "layout/macros.html" as m with context %}
 {% block title %}Unresolved addresses{% endblock %}
 {% block head %}{{ m.leaflet_head() }}{% endblock %}
 {% block content %}
 <div class="page-head"><div><h1>Addresses to fix</h1>
-  <p class="sub">These stops are left out of planning until they have coordinates <span class="req">REQ-5</span></p></div></div>
+  <p class="sub">These stops are left out of planning until they have coordinates</p></div></div>
 {% if not customers %}
   <div class="panel"><p>All addresses are located.</p></div>
 {% else %}

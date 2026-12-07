@@ -1,4 +1,4 @@
-{# Staff home: Figure 5.1 workflow steps for the day, key figures, routes, progress. #}
+{# Staff home: workflow steps for the day, key figures, routes, progress. #}
 {% extends "layout/base.html" %}
 {% import "layout/macros.html" as m with context %}
 {% block title %}Dashboard{% endblock %}
@@ -9,7 +9,7 @@
   <div class="actions">{{ m.day_picker(day, '/') }}</div>
 </div>
 
-<ol class="steps" aria-label="Workflow for the day (Figure 5.1)">
+<ol class="steps" aria-label="Workflow for the day">
   <li class="{{ 'done' if orders }}"><b>1. Orders</b>{{ orders|length }} for this date</li>
   <li class="{{ 'done' if status != 'NONE' }}"><b>2. Optimise</b>{{ 'draft ready' if status == 'DRAFT' else ('done' if status != 'NONE' else 'not run') }}</li>
   <li class="{{ 'done' if status in ['APPROVED','DISPATCHED','COMPLETED'] }}"><b>3. Approve</b>{{ 'approved' if status in ['APPROVED','DISPATCHED','COMPLETED'] else 'waiting' }}</li>
@@ -26,7 +26,7 @@
   <div class="figure"><div class="label">Addresses to fix</div><div class="value">{{ unresolved }}</div></div>
 </div>
 
-{% if unresolved %}<div class="note risk">{{ unresolved }} address(es) could not be located and will be left out of planning (REQ-5). <a href="/orders/unresolved">Place them on the map</a>.</div>{% endif %}
+{% if unresolved %}<div class="note risk">{{ unresolved }} address(es) could not be located and will be left out of planning. <a href="/orders/unresolved">Place them on the map</a>.</div>{% endif %}
 {% if not capacity.sufficient %}<div class="note warn">Total demand is more than the capacity of the available vehicles. Some orders will be left unassigned.</div>{% endif %}
 
 <div class="grid side">

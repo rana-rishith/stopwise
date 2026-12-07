@@ -1,4 +1,4 @@
-// Short forms: CSRF = cross-site request forgery (token sent as X-CSRF-Token), PER-5 = board refresh requirement.
+// Short forms: CSRF = cross-site request forgery (token sent as X-CSRF-Token).
 // Shared page behaviour: confirmation on destructive forms, CSRF helper.
 (function () {
   "use strict";
@@ -20,7 +20,7 @@
     var msg = f.getAttribute("data-confirm");
     if (msg && !window.confirm(msg)) { e.preventDefault(); }
   });
-  // Auto-refresh pages that ask for it (dispatch board, PER-5).
+  // Auto-refresh pages that ask for it (dispatch board).
   var r = document.querySelector("[data-refresh]");
   if (r) {
     var secs = parseInt(r.getAttribute("data-refresh"), 10) || 10;

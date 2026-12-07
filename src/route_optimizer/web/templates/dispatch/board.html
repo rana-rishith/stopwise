@@ -1,10 +1,10 @@
-{# Dispatch board, auto-refresh 10 s (REQ-43, REQ-44 at-risk stops, PER-5). #}
+{# Dispatch board, auto-refresh 10 s (at-risk stops). #}
 {% extends "layout/base.html" %}
 {% import "layout/macros.html" as m with context %}
 {% block title %}Dispatch board{% endblock %}
 {% block content %}
 <div class="page-head" data-refresh="10">
-  <div><h1>Dispatch board</h1><p class="sub">{{ day.strftime('%A %d %B %Y') }} · refreshes every 10 s <span class="req">REQ-43</span> <span class="req">REQ-44</span></p></div>
+  <div><h1>Dispatch board</h1><p class="sub">{{ day.strftime('%A %d %B %Y') }} · refreshes every 10 s</p></div>
   <div class="actions">{{ m.day_picker(day, '/board') }}</div>
 </div>
 {% if not rows %}

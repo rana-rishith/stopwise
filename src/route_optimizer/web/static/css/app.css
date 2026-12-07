@@ -5,8 +5,7 @@
      red    = failure      (failed, late, at risk, unresolved, short)
      orange = in progress  (dispatched, arrived, running, waiting to send)
    Neutral grey is for states that are neither (draft, planned, cancelled).
-   Colour is never the only signal: every chip also carries a text label
-   (QUA-8 = accessibility requirement in the SRS). */
+   Colour is never the only signal: every chip also carries a text label. */
 
 /* Stylesheet entry point. Each part lives in its own file; order matters
    (tokens first, then elements, layout, components, pages, utilities). */

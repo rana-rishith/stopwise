@@ -1,5 +1,5 @@
-// Short forms: SW = service worker; QUA-4 = offline operation requirement.
-// Service worker for the driver screen (QUA-4): keeps the last copy of
+// Short forms: SW = service worker.
+// Service worker for the driver screen: keeps the last copy of
 // /driver and the static files so the page still opens without signal.
 // Writes never go through the cache; they use the IndexedDB outbox.
 const CACHE = "ro-driver-v6";  // bump on every release so phones fetch new files

@@ -1,4 +1,4 @@
-{# Stop detail with proof of delivery (POD): signature, photos via expiring links (SEC-7), admin delete (REQ-42). #}
+{# Stop detail with proof of delivery (POD): signature, photos via expiring links, admin delete. #}
 {% extends "layout/base.html" %}
 {% import "layout/macros.html" as m with context %}
 {% block title %}Stop {{ stop.order.reference }}{% endblock %}
@@ -33,8 +33,8 @@
       {% if pod.signature_data %}<h3>Signature</h3><img src="{{ pod.signature_data }}" alt="Recipient signature" style="max-width:100%; border:1px solid var(--rule); background:#fff">{% endif %}
       {% if photo_links %}<h3>Photographs</h3>
         <p>{% for link in photo_links %}<a href="{{ link }}" target="_blank" rel="noopener"><img src="{{ link }}" alt="Delivery photo {{ loop.index }}" style="max-width:31%; margin-right:2%; border:1px solid var(--rule)"></a>{% endfor %}</p>
-        <p class="caption">Links expire after 15 minutes (SEC-7).</p>{% endif %}
-      <p class="muted">Read-only. Only an administrator can delete it, and the deletion is logged (REQ-42).</p>
+        <p class="caption">Links expire after 15 minutes.</p>{% endif %}
+      <p class="muted">Read-only. Only an administrator can delete it, and the deletion is logged.</p>
       {% if can('pod.delete') %}
       <form method="post" action="/stops/{{ stop.id }}/pod/delete" data-confirm="Delete this proof of delivery permanently?" class="row" style="align-items:end">
         {{ m.csrf_field() }}<div style="grid-column: span 2"><label for="f16711">Reason</label><input id="f16711" name="reason" required></div><div><button class="danger small">Delete</button></div></form>
