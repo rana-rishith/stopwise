@@ -1,0 +1,42 @@
+{# One route: progress, map, Google Maps navigation legs (free Maps URLs), stop outcomes. #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}{{ route.code }}{% endblock %}
+{% block head %}{{ m.leaflet_head() }}{% endblock %}
+{% block bodyclass %}{{ 'driver' if user.role == Role.DRIVER }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Route {{ route.code }}</h1>
+    <p class="sub">{{ route.route_date.strftime('%A %d %B %Y') }} · {{ m.status_tag(route.status) }} · {{ route.vehicle.reg_number }} · {{ route.driver.name if route.driver else 'no driver' }}</p></div>
+  <div class="actions"><a class="btn" href="/routes/{{ route.id }}/sheet">Route sheet</a>
+    {% if user.role != Role.DRIVER %}<a class="btn" href="/plan/review?date={{ route.route_date }}#route-{{ route.id }}">Plan</a>{% endif %}</div>
+</div>
+<div class="figures">
+  <div class="figure"><div class="label">Stops</div><div class="value">{{ route.stops|length }}</div></div>
+  <div class="figure"><div class="label">Delivered</div><div class="value">{{ progress.delivered }}</div></div>
+  <div class="figure"><div class="label">Failed</div><div class="value">{{ progress.failed }}</div></div>
+  <div class="figure"><div class="label">Remaining</div><div class="value">{{ progress.remaining }}</div></div>
+  <div class="figure"><div class="label">Distance</div><div class="value">{{ '%.1f'|format(route.total_distance) }}<small> km</small></div></div>
+  <div class="figure"><div class="label">Back at depot</div><div class="value">{{ route.eta_return|hhmm if route.status.value != 'COMPLETED' else 'done' }}</div></div>
+</div>
+{% for w in warnings %}<div class="note risk">{{ w }}</div>{% endfor %}
+<div class="grid map-left">
+  <div><div class="map" data-plan='{{ map_json }}'></div>{{ m.map_legend() }}
+  <p class="caption">Navigation is handed to Google Maps (free Maps URLs, no key). Long routes are split into legs of at most three waypoints so they open on a phone.</p>
+  <p class="actions">{% for leg in legs %}<a class="btn small" href="{{ leg.url }}" target="_blank" rel="noopener">{{ leg.label }}</a>{% endfor %}</p></div>
+  <div class="panel flush"><div class="table-wrap"><table class="compact">
+    <thead><tr><th class="num">#</th><th>Order</th><th>Window</th><th>Planned</th><th>ETA</th><th>Actual</th><th>Outcome</th></tr></thead>
+    <tbody>{% for s in route.stops %}
+      <tr class="{{ 'risk' if s in progress.at_risk else ('done' if not s.is_open) }}" data-focus-lat="{{ s.order.customer.latitude }}" data-focus-lng="{{ s.order.customer.longitude }}">
+        <td class="num">{{ s.sequence_no }}</td>
+        <td><a href="/stops/{{ s.id }}"><b>{{ s.order.reference }}</b></a><br><small>{{ s.order.customer.name }}<br>{{ s.order.customer.address }}</small></td>
+        <td class="nowrap">{{ s.order.window_start|hhmm }}–{{ s.order.window_end|hhmm }}</td>
+        <td>{{ s.est_arrival_time|hhmm }}</td>
+        <td>{{ s.eta|hhmm if s.is_open else '' }}{% if s in progress.at_risk %} <span class="tag risk">at risk</span>{% endif %}</td>
+        <td>{{ s.act_arrival_time|local('%H:%M') }}</td>
+        <td>{{ m.status_tag(s.status) }}{% if s.failure_reason %}<br><small>{{ s.failure_reason }}</small>{% endif %}{% if s.pod %}<br><small>POD</small>{% endif %}</td>
+      </tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+{% endblock %}
+{% block scripts %}{{ m.leaflet_js() }}{% endblock %}

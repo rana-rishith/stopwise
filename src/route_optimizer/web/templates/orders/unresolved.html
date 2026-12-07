@@ -1,0 +1,45 @@
+{# Addresses geocoding could not locate; click the map to place them (REQ-5). #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Unresolved addresses{% endblock %}
+{% block head %}{{ m.leaflet_head() }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Addresses to fix</h1>
+  <p class="sub">These stops are left out of planning until they have coordinates <span class="req">REQ-5</span></p></div></div>
+{% if not customers %}
+  <div class="panel"><p>All addresses are located.</p></div>
+{% else %}
+<div class="grid map-left">
+  <div><div id="pickmap" class="map" data-picker data-lat="lat" data-lng="lng"></div>
+    <p class="caption">Choose a stop on the right, then click its location on the map.</p></div>
+  <div>
+    {% for c in customers %}
+    <section class="panel" style="margin-bottom:12px">
+      <div class="route-head"><h3>{{ c.name }}</h3>{{ m.status_tag(c.geocode_status) }}</div>
+      <p class="muted">{{ c.address }}{% if c.geocode_confidence is not none %} · confidence {{ '%.2f'|format(c.geocode_confidence) }}{% endif %}</p>
+      {% if can('orders.edit') %}
+      <form method="post" action="/customers/{{ c.id }}/location" class="row" style="align-items:end">
+        {{ m.csrf_field() }}
+        <div><label for="f43557-{{ c.id }}">Latitude</label><input id="f43557-{{ c.id }}" name="latitude" class="lat-in" inputmode="decimal" onfocus="RO.pickFor(this)"></div>
+        <div><label for="f39923-{{ c.id }}">Longitude</label><input id="f39923-{{ c.id }}" name="longitude" class="lng-in" inputmode="decimal" onfocus="RO.pickFor(this)"></div>
+        <div><button class="primary small" type="submit">Save location</button></div>
+      </form>
+      <form method="post" action="/customers/{{ c.id }}/address" class="row" style="align-items:end; margin-top:8px">
+        {{ m.csrf_field() }}
+        <div style="grid-column: span 2"><label for="f9626-{{ c.id }}">Corrected address</label><input id="f9626-{{ c.id }}" name="address" value="{{ c.address }}"></div>
+        <div><button class="small" type="submit">Locate again</button></div>
+      </form>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</div>
+<input type="hidden" id="lat"><input type="hidden" id="lng">
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if customers %}
+{{ m.leaflet_js() }}
+<script src="/static/js/pages/unresolved.js?v={{ asset_v }}"></script>
+{% endif %}
+{% endblock %}

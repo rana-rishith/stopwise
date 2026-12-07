@@ -1,0 +1,50 @@
+<!doctype html>
+{# Page frame: top bar, role-aware navigation (RBAC = role-based access control), flash messages. Every page extends it. csrf = cross-site request forgery token. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Route Optimizer{% endblock %} · Route Optimizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="/static/css/app.css?v={{ asset_v }}">
+  <meta name="csrf-token" content="{{ csrf }}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% set path = request.url.path %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/" aria-label="Route Optimizer home">{% include "layout/brand_mark.svg" %}Route Optimizer<span>Planning and dispatch</span></a>
+    {% if user %}
+    <nav class="nav" aria-label="Main">
+      {% if user.role == Role.DRIVER %}
+        <a href="/driver" class="{{ 'on' if path.startswith('/driver') }}">My route</a>
+      {% else %}
+        <a href="/" class="{{ 'on' if path == '/' }}">Dashboard</a>
+        {% if can('orders.view') %}<a href="/orders" class="{{ 'on' if path.startswith('/orders') }}">Orders</a>{% endif %}
+        {% if can('plan.view') %}<a href="/plan" class="{{ 'on' if path == '/plan' or path.startswith('/plan/jobs') }}">Plan</a>
+        <a href="/plan/review" class="{{ 'on' if path.startswith('/plan/review') or path.startswith('/routes') }}">Review</a>
+        <a href="/board" class="{{ 'on' if path.startswith('/board') }}">Dispatch board</a>{% endif %}
+        {% if can('reports.view') %}<a href="/reports" class="{{ 'on' if path.startswith('/reports') }}">Reports</a>{% endif %}
+        {% if can('fleet.view') %}<a href="/fleet" class="{{ 'on' if path.startswith('/fleet') }}">Fleet</a>{% endif %}
+        {% if can('users.manage') %}<a href="/admin/users" class="{{ 'on' if path.startswith('/admin') }}">Admin</a>{% endif %}
+      {% endif %}
+    </nav>
+    <div class="who">
+      <span class="who-name">{{ user.role.value|title_case }}</span>
+      <span class="avatar" title="{{ user.full_name }} ({{ user.role.value|title_case }})" aria-hidden="true">{{ user.full_name[:1]|upper }}</span>
+      <a href="/account/password">Password</a>
+      <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link" type="submit">Sign out</button></form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+<main>
+  {% for kind, msg in flashes %}<div class="flash {{ kind }}" role="status">{{ msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<script src="/static/js/core/app.js?v={{ asset_v }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,55 @@
+{# Order list with filters; edit/cancel/re-deliver actions (REQ-6). TW = time window. #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Orders</h1><p class="sub">{{ 'All dates' if all_dates else day.strftime('%A %d %B %Y') }} · {{ orders|length }} shown</p></div>
+  <div class="actions">
+    {% if can('orders.edit') %}
+    <a class="btn primary" href="/orders/new?date={{ day }}">New order</a>
+    <a class="btn" href="/orders/import?date={{ day }}">Import CSV</a>{% endif %}
+    <a class="btn" href="/orders/unresolved">Unresolved addresses</a>
+  </div>
+</div>
+<form method="get" class="panel row" style="margin-bottom:14px; align-items:end">
+  <div><label for="d">Date</label><input id="d" type="date" name="date" value="{{ day }}"></div>
+  <div><label for="s">Status</label><select id="s" name="status"><option value="">Any</option>
+    {% for st in statuses %}<option value="{{ st.value }}" {{ 'selected' if status == st.value }}>{{ st.value|title_case }}</option>{% endfor %}</select></div>
+  <div><label for="q">Search</label><input id="q" type="search" name="q" value="{{ q }}" placeholder="Reference, recipient or address"></div>
+  <div><label class="inline" style="font-weight:400"><input type="checkbox" name="all_dates" value="1" {{ 'checked' if all_dates }}> All dates</label></div>
+  <div><button type="submit">Filter</button></div>
+</form>
+<div class="table-wrap"><table>
+  <thead><tr><th>Reference</th><th>Date</th><th>Recipient</th><th>Address</th><th class="num">Demand</th><th>Window</th><th class="num">Service</th><th>Location</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr class="{{ 'done' if o.status.value in ['DELIVERED','CANCELLED'] }}">
+      <td class="nowrap"><b>{{ o.reference }}</b></td>
+      <td class="nowrap">{{ o.order_date.strftime('%d %b') }}</td>
+      <td>{{ o.customer.name }}</td>
+      <td>{{ o.customer.address }}</td>
+      <td class="num">{{ '%g'|format(o.demand) }} kg</td>
+      <td class="nowrap">{{ o.window_start|hhmm }}–{{ o.window_end|hhmm }}</td>
+      <td class="num">{{ o.service_duration }} min</td>
+      <td>{{ m.status_tag(o.customer.geocode_status) }}</td>
+      <td>{{ m.status_tag(o.status) }}
+        {% if o.unassigned_reason and o.status.value == 'PENDING' %}<br><small>{{ o.unassigned_reason }}</small>{% endif %}
+        {% if o.route_stop %}<br><small><a href="/routes/{{ o.route_stop.route_id }}">on route</a></small>{% endif %}</td>
+      <td class="nowrap">
+        {% if can('orders.edit') %}
+          {% if o.is_editable and (not o.route_stop or o.route_stop.route.status.value == 'DRAFT') %}<a href="/orders/{{ o.id }}/edit">Edit</a>{% endif %}
+          {% if o.status.value in ['PENDING','FAILED'] %}
+            <form method="post" action="/orders/{{ o.id }}/cancel" class="inline" data-confirm="Cancel {{ o.reference }}?">{{ m.csrf_field() }}<button class="link">Cancel</button></form>{% endif %}
+          {% if o.status.value in ['FAILED','CANCELLED'] %}
+            <form method="post" action="/orders/{{ o.id }}/reschedule" class="inline">{{ m.csrf_field() }}
+              <input type="date" name="new_date" required aria-label="New date"><button class="small">Re-deliver</button></form>{% endif %}
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="10" class="muted">No orders match.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{# Printable route sheet ('release route sheets', Figure 5.1). #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Route sheet {{ route.code }}{% endblock %}
+{% block content %}
+<div class="no-print actions" style="margin-bottom:12px"><button onclick="window.print()" class="primary">Print</button> <a href="/routes/{{ route.id }}">Back</a></div>
+<div class="panel">
+  <h1>Route sheet · {{ route.code }}</h1>
+  <dl class="kv">
+    <dt>Date</dt><dd>{{ route.route_date.strftime('%A %d %B %Y') }}</dd>
+    <dt>Vehicle</dt><dd>{{ route.vehicle.reg_number }} ({{ route.vehicle.vehicle_type }}, {{ '%g'|format(route.vehicle.capacity) }} kg)</dd>
+    <dt>Driver</dt><dd>{{ route.driver.name if route.driver else '—' }}{% if route.driver and route.driver.contact_number %} · {{ route.driver.contact_number }}{% endif %}</dd>
+    <dt>Depot</dt><dd>{{ depot.name }}, {{ depot.address }}</dd>
+    <dt>Leave depot</dt><dd>{{ route.depart_time|hhmm }} · back {{ route.return_time|hhmm }} · {{ route.total_distance|km }} · load {{ '%.0f'|format(route.total_load) }} kg</dd>
+  </dl>
+  <table style="margin-top:14px">
+    <thead><tr><th class="num">#</th><th>Order</th><th>Recipient and address</th><th>Window</th><th>ETA</th><th class="num">kg</th><th>Note</th><th>Signature</th></tr></thead>
+    <tbody>{% for s in route.stops %}
+      <tr><td class="num">{{ s.sequence_no }}</td><td>{{ s.order.reference }}</td>
+        <td><b>{{ s.order.customer.name }}</b><br>{{ s.order.customer.address }}{% if s.order.customer.phone %}<br>{{ s.order.customer.phone }}{% endif %}</td>
+        <td class="nowrap">{{ s.order.window_start|hhmm }}–{{ s.order.window_end|hhmm }}</td><td>{{ s.est_arrival_time|hhmm }}</td>
+        <td class="num">{{ '%g'|format(s.order.demand) }}</td><td>{{ s.order.notes }}</td><td style="width:120px"></td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="caption">Printed from Route Optimizer. Times are {{ settings.timezone }}.</p>
+</div>
+{% endblock %}

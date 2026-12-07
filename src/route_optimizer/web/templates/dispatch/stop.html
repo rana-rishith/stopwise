@@ -1,0 +1,46 @@
+{# Stop detail with proof of delivery (POD): signature, photos via expiring links (SEC-7), admin delete (REQ-42). #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Stop {{ stop.order.reference }}{% endblock %}
+{% block bodyclass %}{{ 'driver' if user.role == Role.DRIVER }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Stop {{ stop.sequence_no }} · {{ stop.order.reference }}</h1>
+  <p class="sub"><a href="/routes/{{ stop.route_id }}">{{ stop.route.code }}</a> · {{ m.status_tag(stop.status) }}</p></div></div>
+<div class="grid two">
+  <section class="panel">
+    <h2>Delivery</h2>
+    <dl class="kv">
+      <dt>Recipient</dt><dd>{{ stop.order.customer.name }}</dd>
+      <dt>Address</dt><dd>{{ stop.order.customer.address }}</dd>
+      <dt>Window</dt><dd>{{ stop.order.window_start|hhmm }}–{{ stop.order.window_end|hhmm }}</dd>
+      <dt>Planned arrival</dt><dd>{{ stop.est_arrival_time|hhmm }}</dd>
+      <dt>Arrived</dt><dd>{{ stop.act_arrival_time|local or '—' }}</dd>
+      <dt>Completed</dt><dd>{{ stop.completed_at|local or '—' }}</dd>
+      <dt>Recorded by</dt><dd>{{ stop.updated_by.full_name if stop.updated_by else '—' }}</dd>
+      <dt>Position</dt><dd>{% if stop.position_lat %}{{ '%.5f'|format(stop.position_lat) }}, {{ '%.5f'|format(stop.position_lng) }}{% else %}not available{% endif %}</dd>
+      {% if stop.failure_reason %}<dt>Failure</dt><dd>{{ stop.failure_reason }}</dd>{% endif %}
+      {% if stop.order.notes %}<dt>Note</dt><dd>{{ stop.order.notes }}</dd>{% endif %}
+    </dl>
+  </section>
+  <section class="panel">
+    <h2>Proof of delivery</h2>
+    {% if pod %}
+      <dl class="kv">
+        <dt>Recipient</dt><dd>{{ pod.recipient_name or '—' }}</dd>
+        <dt>Captured</dt><dd>{{ pod.captured_at|local }} by {{ pod.captured_by.full_name if pod.captured_by else '—' }}</dd>
+        <dt>Position</dt><dd>{% if pod.gps_latitude %}{{ '%.5f'|format(pod.gps_latitude) }}, {{ '%.5f'|format(pod.gps_longitude) }}{% else %}not available{% endif %}</dd>
+      </dl>
+      {% if pod.signature_data %}<h3>Signature</h3><img src="{{ pod.signature_data }}" alt="Recipient signature" style="max-width:100%; border:1px solid var(--rule); background:#fff">{% endif %}
+      {% if photo_links %}<h3>Photographs</h3>
+        <p>{% for link in photo_links %}<a href="{{ link }}" target="_blank" rel="noopener"><img src="{{ link }}" alt="Delivery photo {{ loop.index }}" style="max-width:31%; margin-right:2%; border:1px solid var(--rule)"></a>{% endfor %}</p>
+        <p class="caption">Links expire after 15 minutes (SEC-7).</p>{% endif %}
+      <p class="muted">Read-only. Only an administrator can delete it, and the deletion is logged (REQ-42).</p>
+      {% if can('pod.delete') %}
+      <form method="post" action="/stops/{{ stop.id }}/pod/delete" data-confirm="Delete this proof of delivery permanently?" class="row" style="align-items:end">
+        {{ m.csrf_field() }}<div style="grid-column: span 2"><label for="f16711">Reason</label><input id="f16711" name="reason" required></div><div><button class="danger small">Delete</button></div></form>
+      {% endif %}
+    {% elif stop.status.value == 'DELIVERED' %}<p class="muted">Delivered without proof of delivery (it was skipped).</p>
+    {% else %}<p class="muted">Not recorded yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

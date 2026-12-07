@@ -1,0 +1,18 @@
+{# Safety notice acknowledged once per shift (SAF-4). #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Before you drive{% endblock %}
+{% block bodyclass %}driver{% endblock %}
+{% block content %}
+<div class="stop-card">
+  <div class="seq">Safety notice · once per shift <span class="req">SAF-4</span></div>
+  <h2>Before you drive</h2>
+  <ul>
+    <li>Never use this app while the vehicle is moving. Park first.</li>
+    <li>Navigation opens in Google Maps; use it hands-free.</li>
+    <li>Record each stop when you are parked at it. It takes three taps or fewer.</li>
+    <li>No signal? Keep working. Updates are saved on the phone and sent when the signal returns.</li>
+  </ul>
+  <form method="post" action="/driver/safety">{{ m.csrf_field() }}<button class="primary" style="width:100%; min-height:52px">I understand</button></form>
+</div>
+{% endblock %}

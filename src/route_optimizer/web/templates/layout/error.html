@@ -1,0 +1,10 @@
+{# Friendly error page for 400/403/404/409/422 responses. #}
+{% extends "layout/base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ {400:'Request not accepted',401:'Sign in needed',403:'Not allowed',404:'Not found',409:'Not possible right now',422:'Check the form'}.get(code, 'Something went wrong') }}</h1></div></div>
+<div class="panel" style="max-width:640px">
+  <p>{{ message }}</p>
+  <p><a href="javascript:history.back()">Go back</a> · <a href="/">Dashboard</a></p>
+</div>
+{% endblock %}

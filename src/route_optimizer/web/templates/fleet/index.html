@@ -1,0 +1,74 @@
+{# Vehicles, drivers and the depot (REQ-7..11). #}
+{% extends "layout/base.html" %}
+{% import "layout/macros.html" as m with context %}
+{% block title %}Fleet and depot{% endblock %}
+{% block content %}
+{% set edit = can('fleet.edit') %}
+<div class="page-head"><div><h1>Fleet, depot and drivers</h1><p class="sub">Reference data that constrains every plan <span class="req">REQ-7</span> <span class="req">REQ-8</span> <span class="req">REQ-9</span> <span class="req">REQ-11</span></p></div></div>
+
+<div class="grid side">
+<section class="panel">
+  <h2 style="margin-top:0">Vehicles</h2>
+  <div class="table-wrap"><table class="compact">
+    <thead><tr><th>Registration</th><th>Type</th><th class="num">Capacity</th><th class="num">Shift</th><th>Status</th>{% if edit %}<th></th>{% endif %}</tr></thead>
+    <tbody>{% for v in vehicles %}
+      <tr><td><b>{{ v.reg_number }}</b></td><td>{{ v.vehicle_type }}</td><td class="num">{{ '%g'|format(v.capacity) }} kg</td><td class="num">{{ v.max_shift_duration|minutes }}</td>
+        <td>{{ m.status_tag(v.status) }}</td>
+        {% if edit %}<td class="nowrap"><a href="/fleet?edit={{ v.id }}">Edit</a>
+          <form method="post" action="/fleet/vehicles/{{ v.id }}/status" class="inline">{{ m.csrf_field() }}
+            <select name="status" onchange="this.form.submit()" aria-label="Status">{% for s in statuses %}<option value="{{ s.value }}" {{ 'selected' if v.status == s }}>{{ s.value|title_case }}</option>{% endfor %}</select></form>
+          <form method="post" action="/fleet/vehicles/{{ v.id }}/delete" class="inline" data-confirm="Delete {{ v.reg_number }}?">{{ m.csrf_field() }}<button class="link">Delete</button></form></td>{% endif %}
+      </tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="caption">Unavailable vehicles are left out of planning; vehicles used by any plan can be deactivated but not deleted.</p>
+  {% if edit %}
+  <h3>{{ 'Edit ' ~ editing.reg_number if editing else 'Add a vehicle' }}</h3>
+  <form method="post" action="/fleet/vehicles" class="row" style="align-items:end">
+    {{ m.csrf_field() }}<input type="hidden" name="vehicle_id" value="{{ editing.id if editing else '' }}">
+    <div><label for="f49249">Registration</label><input id="f49249" name="reg_number" value="{{ editing.reg_number if editing else '' }}" required></div>
+    <div><label for="f49176">Type</label><input id="f49176" name="vehicle_type" value="{{ editing.vehicle_type if editing else 'Van' }}"></div>
+    <div><label for="f79473">Capacity (kg)</label><input id="f79473" name="capacity" type="number" step="0.1" min="0.1" value="{{ editing.capacity if editing else '' }}" required></div>
+    <div><label for="f16893">Shift length (h)</label><input id="f16893" name="max_shift_hours" type="number" step="0.25" min="0.25" value="{{ (editing.max_shift_duration / 60) if editing else 9 }}" required></div>
+    <div><button class="primary">{{ 'Save' if editing else 'Add vehicle' }}</button>{% if editing %} <a href="/fleet">Cancel</a>{% endif %}</div>
+  </form>
+  {% endif %}
+
+  <h2 id="drivers">Drivers</h2>
+  <div class="table-wrap"><table class="compact">
+    <thead><tr><th>Name</th><th>Licence</th><th>Contact</th><th>Sign-in</th><th>Status</th>{% if edit %}<th></th>{% endif %}</tr></thead>
+    <tbody>{% for d in drivers %}
+      <tr>{% if edit %}<td colspan="3"><form method="post" action="/fleet/drivers/{{ d.id }}" class="inline">{{ m.csrf_field() }}
+            <input name="name" value="{{ d.name }}" aria-label="Name" style="width:11em"><input name="license_no" value="{{ d.license_no }}" aria-label="Licence" style="width:9em"><input name="contact_number" value="{{ d.contact_number }}" aria-label="Contact" style="width:9em"><button class="small">Save</button></form></td>
+          {% else %}<td>{{ d.name }}</td><td>{{ d.license_no }}</td><td>{{ d.contact_number }}</td>{% endif %}
+        <td>{{ d.user.email if d.user else '—' }}</td><td>{{ m.status_tag(d.status) }}</td>
+        {% if edit %}<td class="nowrap"><form method="post" action="/fleet/drivers/{{ d.id }}/status" class="inline">{{ m.csrf_field() }}
+            <select name="status" onchange="this.form.submit()" aria-label="Status">{% for s in statuses %}<option value="{{ s.value }}" {{ 'selected' if d.status == s }}>{{ s.value|title_case }}</option>{% endfor %}</select></form>
+          <form method="post" action="/fleet/drivers/{{ d.id }}/delete" class="inline" data-confirm="Delete {{ d.name }}?">{{ m.csrf_field() }}<button class="link">Delete</button></form></td>{% endif %}
+      </tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="caption">New drivers are added as user accounts with the Driver role{% if can('users.manage') %} under <a href="/admin/users">Admin</a>{% endif %}.</p>
+</section>
+
+<section class="panel">
+  <h2 style="margin-top:0">Depot</h2>
+  {% if depot %}<p><b>{{ depot.name }}</b><br>{{ depot.address }}<br><small class="mono">{{ '%.5f'|format(depot.latitude) }}, {{ '%.5f'|format(depot.longitude) }}</small><br>Open {{ depot.open_time|hhmm }}–{{ depot.close_time|hhmm }}</p>{% endif %}
+  {% if edit %}
+  <form method="post" action="/fleet/depot">
+    {{ m.csrf_field() }}
+    <div class="field"><label for="f81532">Name</label><input id="f81532" name="name" value="{{ depot.name if depot else '' }}" required></div>
+    <div class="field"><label for="f14834">Address</label><input id="f14834" name="address" value="{{ depot.address if depot else '' }}" required></div>
+    <div class="row">
+      <div class="field"><label for="f83591">Opens</label><input id="f83591" type="time" name="open_time" value="{{ depot.open_time|hhmm if depot else '07:00' }}"></div>
+      <div class="field"><label for="f13888">Closes</label><input id="f13888" type="time" name="close_time" value="{{ depot.close_time|hhmm if depot else '20:00' }}"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="f17522">Latitude</label><input id="f17522" name="latitude" value="{{ depot.latitude if depot else '' }}"></div>
+      <div class="field"><label for="f35669">Longitude</label><input id="f35669" name="longitude" value="{{ depot.longitude if depot else '' }}"></div>
+    </div>
+    <p class="muted">Leave the coordinates empty to locate the address automatically.</p>
+    <button class="primary">Save depot</button>
+  </form>
+  {% endif %}
+</section>
+</div>
+{% endblock %}
