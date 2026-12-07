@@ -4,7 +4,7 @@
 #
 # The image holds code only. API keys and passwords arrive at run time from
 # .env / environment variables (.env is excluded by .dockerignore).
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
