@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Local data: database, secret key, uploads, caches, audit log
+data/*
+!data/samples/
+.env
+.env.*
+!.env.example
+# Never commit keys or certificates
+*.pem
+*.key
+secrets/
+*.tar.gz
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Archives and stray downloads
+*.zip
+zirkGgav
+
+# Local AI-agent tooling (vendored third-party skills)
+.claude/
+skills-lock.json
