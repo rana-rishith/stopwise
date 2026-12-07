@@ -130,8 +130,9 @@ def create_app(settings: Settings | None = None, create_tables: bool = True) -> 
         try:
             with app.state.db.engine.connect() as conn:
                 conn.execute(text("SELECT 1"))
-        except Exception as exc:  # pragma: no cover
-            out.update(status="degraded", database=f"error: {exc}")
+        except Exception:  # pragma: no cover
+            logging.getLogger(__name__).exception("health check: database error")
+            out.update(status="degraded", database="error")  # no details to unauthenticated callers
         return JSONResponse(out, status_code=200 if out["status"] == "ok" else 503)
 
     # ------------------------------------------------------------ errors
