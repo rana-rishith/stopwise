@@ -35,6 +35,13 @@ def test_bearer_token_useless_after_sign_out(client, app):
     assert api.get("/api/v1/me", headers=h).status_code == 401  # SEC-4
 
 
+def test_login_rejects_backslash_redirect(client):
+    tok = re.search(r'name="csrf" value="([^"]+)"', client.get("/login").text).group(1)
+    r = client.post("/login", data={"email": DISPATCHER[0], "password": DISPATCHER[1], "next": r"/\evil.example", "csrf": tok},
+                    follow_redirects=False)
+    assert r.headers["location"] == "/"
+
+
 def test_junk_bearer_does_not_skip_csrf(client):
     login(client, ADMIN)
     r = client.post("/admin/users", data={"email": "x@y.io", "full_name": "X", "role": "ADMINISTRATOR", "password": "x" * 14},

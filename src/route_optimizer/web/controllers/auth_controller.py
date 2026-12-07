@@ -43,7 +43,7 @@ def login(request: Request, email: str = Form(""), password: str = Form(""), nex
     start_session(request, user)
     if user.role == RoleType.DRIVER:
         return back("/driver")
-    return back(next if next.startswith("/") and not next.startswith("//") else "/")
+    return back(next if next.startswith("/") and not next.startswith("//") and "\\" not in next else "/")
 
 
 @router.post("/logout")
