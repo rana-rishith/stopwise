@@ -1,4 +1,4 @@
-"""Clock helpers. All times shown to users are in one configured zone (BR-10).
+"""Clock helpers. All times shown to users are in one configured zone.
 
 Keywords and short forms used in this file
 ------------------------------------------

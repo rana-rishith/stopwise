@@ -1,4 +1,4 @@
-"""initial schema: nine ERD entities
+"""initial schema: nine domain entities
 
 Revision ID: 0001
 Revises: (none)

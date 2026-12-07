@@ -1,12 +1,12 @@
 """Password hashing and API tokens.
 
-SEC-2: passwords are stored only as salted hashes from a memory-hard
+Passwords are stored only as salted hashes from a memory-hard
 algorithm. scrypt (RFC 7914) from Python's standard library is used, so no
 native extension has to be compiled on Windows.
 
 Keywords and short forms used in this file
 ------------------------------------------
-scrypt       : memory-hard password hashing algorithm (SEC-2)
+scrypt       : memory-hard password hashing algorithm
 salt         : random bytes mixed into a hash so equal passwords hash differently
 bearer token : signed token sent as 'Authorization: Bearer <token>' by API clients
 POD          : proof of delivery - recipient name, signature, photos, GPS position
@@ -27,7 +27,7 @@ N, R, P = 2**14, 8, 1  # ~16 MB of memory per hash
 
 
 def hash_password(password: str, n: int = N) -> str:
-    """Salted scrypt hash, stored as 'scrypt$N$r$p$salt$digest' (SEC-2)."""
+    """Salted scrypt hash, stored as 'scrypt$N$r$p$salt$digest'."""
     salt = secrets.token_bytes(16)
     digest = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=n, r=R, p=P, maxmem=128 * 1024 * 1024, dklen=32)
     return "$".join([ALGO, str(n), str(R), str(P), base64.b64encode(salt).decode(), base64.b64encode(digest).decode()])
@@ -54,13 +54,13 @@ def verify_password(password: str, stored: str) -> bool:
 
 
 def fingerprint(password_hash: str) -> str:
-    """Short value that changes when the password changes (SEC-4)."""
+    """Short value that changes when the password changes."""
     return hashlib.sha256(password_hash.encode()).hexdigest()[:16]
 
 
 class TokenSigner:
-    """Signed, expiring tokens for API bearer auth (SRS 3.4) and for
-    time-limited proof-of-delivery file URLs (SEC-7)."""
+    """Signed, expiring tokens for API bearer auth and for
+    time-limited proof-of-delivery file URLs."""
 
     def __init__(self, secret: str):
         """Use the app secret for signing."""

@@ -1,5 +1,5 @@
 """Application settings, read from environment variables or a ``.env`` file
-(SRS OTH-10). Every variable is optional; see ``.env.example``.
+. Every variable is optional; see ``.env.example``.
 
 Keywords and short forms used in this file
 ------------------------------------------
@@ -15,7 +15,6 @@ place_rank      : Nominatim precision: 30 = building, 26 = street, 16 = city; co
 POD             : proof of delivery - recipient name, signature, photos, GPS position
 UTC             : Coordinated Universal Time; all timestamps are stored in UTC
 IST             : India Standard Time (UTC+05:30), the default display zone (Asia/Kolkata)
-BR-n            : business rule in the SRS
 (Full list: GLOSSARY.md at the repository root.)
 """
 
@@ -29,7 +28,7 @@ from pathlib import Path
 # src/route_optimizer/core/config.py -> repository root is three folders up
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
-# TBD-2 resolved: the configured list of delivery failure reasons (REQ-33).
+# The configured list of delivery failure reasons.
 DEFAULT_FAILURE_REASONS = (
     "Recipient not available",
     "Address not found",
@@ -64,22 +63,22 @@ class Settings:
     data_dir: Path
     database_url: str = field(repr=False)  # may contain the database password
     secret_key: str = field(repr=False)
-    timezone: str = "Asia/Kolkata"  # BR-10
+    timezone: str = "Asia/Kolkata"
     # optimisation
-    routing_provider: str = "osrm"  # REQ-17: "osrm", "ors" or "haversine"
+    routing_provider: str = "osrm"  # "osrm", "ors" or "haversine"
     osrm_url: str = "https://router.project-osrm.org"
     ors_api_key: str = field(default="", repr=False)  # secret: repr=False keeps it out of logs and tracebacks
     circuity_factor: float = 1.3
     average_speed_kmh: float = 30.0
-    default_time_limit_s: int = 60  # REQ-18
+    default_time_limit_s: int = 60
     min_time_limit_s: int = 5
     max_time_limit_s: int = 300
-    # geocoding (REQ-4)
+    # geocoding
     geocoder: str = "nominatim"  # "nominatim", "ors" or "none"
     nominatim_url: str = "https://nominatim.openstreetmap.org"
-    geocode_min_confidence: float = 0.6  # TBD-3 resolved
+    geocode_min_confidence: float = 0.6
     contact_email: str = ""
-    # security (SEC-2..4)
+    # security
     password_min_length: int = 12
     lockout_attempts: int = 5
     lockout_minutes: int = 15
@@ -88,9 +87,9 @@ class Settings:
     secure_cookies: bool = False
     # operations
     failure_reasons: tuple[str, ...] = field(default=DEFAULT_FAILURE_REASONS)
-    pod_retention_days: int = 365  # BR-8 / TBD-5
+    pod_retention_days: int = 365
     max_import_rows: int = 1000
-    max_photo_bytes: int = 1024 * 1024  # REQ-39
+    max_photo_bytes: int = 1024 * 1024
 
     @property
     def upload_dir(self) -> Path:
@@ -99,12 +98,12 @@ class Settings:
 
     @property
     def cache_dir(self) -> Path:
-        """Folder for cached distance matrices (REQ-17)."""
+        """Folder for cached distance matrices."""
         return self.data_dir / "cache"
 
     @property
     def audit_log(self) -> Path:
-        """Path of the append-only audit log (SEC-6)."""
+        """Path of the append-only audit log."""
         return self.data_dir / "audit.log"
 
 

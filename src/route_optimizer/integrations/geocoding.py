@@ -1,9 +1,9 @@
-"""Geocoding adapter (REQ-4, OTH-9).
+"""Geocoding adapter.
 
 ``NominatimGeocoder`` uses OpenStreetMap's free Nominatim service. Its usage
 policy allows at most one request per second and needs an identifying
 User-Agent, so calls are throttled and every result is cached in memory.
-Only the address is sent (SRS 3.4: no names, signatures or photos).
+Only the address is sent (no names, signatures or photos).
 
 Confidence: Nominatim's ``place_rank`` measures how precise a match is
 (30 = a building, 26 = a street, 16 = a city). Confidence is
@@ -55,7 +55,7 @@ class Geocoder(Protocol):
 
 class NullGeocoder:
     """Offline mode: nothing resolves automatically; the dispatcher places
-    the stop on the map instead (REQ-5)."""
+    the stop on the map instead."""
 
     def geocode(self, address: str) -> GeocodeResult | None:
         """Always None (offline mode)."""

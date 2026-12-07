@@ -1,4 +1,4 @@
-"""Engine benchmark (SRS QUA-6, PER-1).
+"""Engine benchmark.
 
 Runs both engines on the same instances and prints distance, vehicles,
 unassigned orders and run time. With ``--solomon`` it also runs a

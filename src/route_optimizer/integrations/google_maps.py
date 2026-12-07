@@ -2,8 +2,8 @@
 
 https://developers.google.com/maps/documentation/urls/get-started
 
-REQ-31: a link that opens the device's map app with the stop as the
-destination. SAF-1: navigation is handed to the map app; this system never
+A link that opens the device's map app with the stop as the
+destination. Navigation is handed to the map app; this system never
 shows turn-by-turn directions itself.
 
 Google Maps in a mobile browser accepts at most 3 waypoints per directions
@@ -32,7 +32,7 @@ def _pt(lat: float, lng: float) -> str:
 
 
 def navigate_to(lat: float, lng: float) -> str:
-    """Google Maps URL that starts turn-by-turn navigation to one stop (REQ-31)."""
+    """Google Maps URL that starts turn-by-turn navigation to one stop."""
     return BASE + urlencode({"api": "1", "destination": _pt(lat, lng), "travelmode": "driving", "dir_action": "navigate"})
 
 

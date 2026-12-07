@@ -1,15 +1,13 @@
-"""Append-only audit log (SEC-6) and structured application logging (OTH-11).
+"""Append-only audit log and structured application logging.
 
 Audit events are JSON lines appended to ``data/audit.log``. The file is
 only ever opened in append mode by the application.
 
 Keywords and short forms used in this file
 ------------------------------------------
-audit log                             : append-only record of security and plan events (SEC-6)
+audit log                             : append-only record of security and plan events
 JSON                                  : JavaScript Object Notation - the API's data format
 UTC                                   : Coordinated Universal Time; all timestamps are stored in UTC
-SEC-n / PER-n / QUA-n / SAF-n / OTH-n : security, performance, quality, safety and other non-
-                                        functional requirements
 (Full list: GLOSSARY.md at the repository root.)
 """
 
@@ -78,7 +76,7 @@ def read_recent(limit: int = 200) -> list[dict]:
 
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        """Format a log record as one JSON object per line (structured logging, OTH-11)."""
+        """Format a log record as one JSON object per line (structured logging)."""
         data = {
             "ts": datetime.fromtimestamp(record.created, timezone.utc).isoformat(timespec="milliseconds"),
             "level": record.levelname,

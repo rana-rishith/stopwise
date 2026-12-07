@@ -4,14 +4,14 @@
   create-admin --email E                  add an administrator (password is asked, never an argument)
   serve [--host H] [--port P] [--reload] run the web application
   geocode                                 locate pending addresses now
-  purge-pod                               delete POD older than the retention period (BR-8)
+  purge-pod                               delete POD older than the retention period
   bench [--n N] [--seeds K] [--time T] [--solomon FILE]
-                                          compare the two engines (QUA-6)
+                                          compare the two engines
 
 Keywords and short forms used in this file
 ------------------------------------------
 CLI       : command-line interface (python -m route_optimizer ...)
-Alembic   : database migration tool for SQLAlchemy (OTH-1)
+Alembic   : database migration tool for SQLAlchemy
 migration : versioned script that changes the database schema
 ASGI      : Asynchronous Server Gateway Interface - how uvicorn runs FastAPI
 POD       : proof of delivery - recipient name, signature, photos, GPS position
@@ -119,7 +119,7 @@ def cmd_geocode(args) -> None:
 
 
 def cmd_purge(args) -> None:
-    """CLI 'purge-pod': delete proof-of-delivery (POD) records older than the retention period (BR-8)."""
+    """CLI 'purge-pod': delete proof-of-delivery (POD) records older than the retention period."""
     from route_optimizer.core.config import get_settings
     from route_optimizer.core.db import Database
     from route_optimizer.core.timeutil import today
@@ -133,7 +133,7 @@ def cmd_purge(args) -> None:
 
 
 def cmd_bench(args) -> None:
-    """CLI 'bench': compare the native and OR-Tools engines on the same instances (QUA-6)."""
+    """CLI 'bench': compare the native and OR-Tools engines on the same instances."""
     from route_optimizer.cli.bench import run
 
     run(n=args.n, seeds=args.seeds, time_limit=args.time, solomon=args.solomon, vehicles=args.vehicles)
@@ -156,7 +156,7 @@ def main(argv: list[str] | None = None) -> None:
     a.add_argument("--reload", action="store_true")
     a.set_defaults(fn=cmd_serve)
     sub.add_parser("geocode", help="locate pending addresses").set_defaults(fn=cmd_geocode)
-    sub.add_parser("purge-pod", help="apply the POD retention period (BR-8)").set_defaults(fn=cmd_purge)
+    sub.add_parser("purge-pod", help="apply the POD retention period").set_defaults(fn=cmd_purge)
     a = sub.add_parser("bench", help="compare the two engines")
     a.add_argument("--n", type=int, default=50, help="orders per random instance")
     a.add_argument("--vehicles", type=int, default=5)

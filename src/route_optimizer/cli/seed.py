@@ -33,7 +33,7 @@ LOCALITIES = [
 ]
 KINDS = ["General Store", "Pharmacy", "Kirana", "Bakery", "Electronics", "Stationers", "Clinic", "Cafe"]
 
-# Demo credentials (change them after the first sign-in). Passwords meet SEC-2.
+# Demo credentials (change them after the first sign-in). Passwords meet the length rule.
 DEMO_ACCOUNTS = [
     ("admin@routeoptimizer.local", "Admin@Route2026", RoleType.ADMINISTRATOR, "System Administrator"),
     ("dispatcher@routeoptimizer.local", "Dispatch@Route2026", RoleType.DISPATCHER, "Priya Sharma"),
